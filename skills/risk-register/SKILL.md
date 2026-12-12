@@ -110,6 +110,9 @@ python3 scripts/score_register.py import-gaps <gaps.csv> --into <existing.rr>
 python3 scripts/score_register.py import-gaps <gaps.csv> --into <existing.rr> --write
 ```
 
+Rows for outcomes nobody has rated (an empty `current_tier`) are skipped and counted, never imported:
+an unrated outcome is not a gap (BL-295, `references/csf-import.md`).
+
 Imported risks land unreviewed in **two independent ways**, each with its own flag, because each is
 cleared by a different act:
 

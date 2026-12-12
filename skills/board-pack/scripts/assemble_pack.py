@@ -1347,8 +1347,19 @@ def _posture_headline(a):
     # that is fully met -- so a gap count is not a severity and must not be
     # coloured as one. See skills/nist-csf/assets/brand.md.
     completeness = (a.get("completeness") or {}).get("overall") or {}
-    return [("outcomes short of target", len(a.get("gaps") or [])),
-            ("outcomes assessed", completeness.get("assessed"))]
+    # BL-295. `gaps` ranks distance to Target with an unrated outcome counted from 0, which
+    # is right for a working view and wrong for a headline: a 14-of-106 diagnostic read
+    # "104 outcomes short of target" when 12 were. A gap is a RATED outcome below its Target.
+    # The unrated are a different fact, and a board reading a first-month diagnostic needs
+    # both, so they are stated beside it rather than folded in or dropped.
+    # Both read from the producer, which states them; the pack computes nothing.
+    summary = a.get("gapSummary") or {}
+    rated_gaps = summary.get("belowTarget")
+    not_assessed = completeness.get("notAssessed")
+    assessed = completeness.get("assessed")
+    return [("outcomes short of target", rated_gaps),
+            ("outcomes assessed", assessed),
+            ("outcomes not yet assessed", not_assessed)]
 
 
 def _risk_headline(a):
@@ -2671,8 +2682,18 @@ def _cmd_self_test(_args):
             ok(analysis is not None, f"the posture adapter runs its producer ({reason})")
             if analysis is not None:
                 labels = [lbl for lbl, val in _posture_headline(analysis) if val is not None]
-                eq(labels, ["outcomes short of target", "outcomes assessed"],
-                   "and reads both figures the producer computed")
+                eq(labels, ["outcomes short of target", "outcomes assessed",
+                            "outcomes not yet assessed"],
+                   "and reads the three figures the producer computed")
+                # BL-295: an unrated outcome is not a gap. Synthetic, so the arithmetic is
+                # pinned independently of whatever the example profile happens to hold.
+                _syn = {"gaps": [{"current": None}] * 92 + [{"current": 0}] * 12,
+                        "gapSummary": {"belowTarget": 12, "unassessedTargeted": 92},
+                        "completeness": {"overall": {"inScope": 106, "assessed": 14,
+                                                     "notAssessed": 92}}}
+                eq([v for _l, v in _posture_headline(_syn)], [12, 14, 92],
+                   "14 of 106 rated: 12 short of target among assessed, 92 not yet assessed "
+                   "— read from the producer, not counted from its gap list")
         else:
             ok(False, "the nist-csf example profile is missing; the adapter went untested")
 

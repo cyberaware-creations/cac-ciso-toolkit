@@ -783,6 +783,26 @@ def trunc(text: str, limit: int = 140) -> str:
     return cut.rstrip(" ,;:.-") + "…"
 
 
+def _row_unassessed(row: dict) -> bool:
+    """True for a gap row that describes an outcome nobody has rated (BL-295).
+
+    Two shapes mean the same thing. Since BL-295, `nist-csf export-gaps` writes an unrated
+    Subcategory with an EMPTY `current_tier`, and only when asked. Before it, the exporter
+    wrote 0 and put "CSF gap: unassessed" at the head of the note — so a CSV exported by an
+    older version still says it, in the exporter's own words, and is read the same way.
+    A row genuinely rated 0 carries "CSF gap: 0" and is NOT matched.
+    """
+    if not str(row.get("current_tier") or "").strip():
+        return True
+    return str(row.get("note") or "").lstrip().startswith("CSF gap: unassessed")
+
+
+def split_unassessed_gaps(rows: list[dict]) -> tuple[list[dict], list[dict]]:
+    """(rated rows, unassessed rows). An unrated outcome is not a gap and never becomes a risk."""
+    rated = [r for r in rows if not _row_unassessed(r)]
+    return rated, [r for r in rows if _row_unassessed(r)]
+
+
 def gap_row_to_risk(row: dict, risk_id: str) -> dict:
     level = PRIORITY_SEED.get((row["priority"] or "").lower(), 3)
     risk = empty_risk(risk_id)
@@ -1732,6 +1752,7 @@ def _cmd_import_gaps(args: list[str]) -> int:
         return 2
     with open(paths[0], encoding="utf-8") as fh:
         rows = parse_gaps_csv(fh.read())
+    rows, unassessed = split_unassessed_gaps(rows)
     existing = load_register(into)["risks"] if into else []
     candidates = [gap_row_to_risk(row, f"R-{i + 1:03d}") for i, row in enumerate(rows)]
     result = merge_import(existing, candidates)
@@ -1743,6 +1764,7 @@ def _cmd_import_gaps(args: list[str]) -> int:
                       rationale=f"{result['added']} added, {result['updated']} updated from {os.path.basename(paths[0])}")
         save_register(reg, into)
         print(f"Wrote {into}: {result['added']} added, {result['updated']} updated", file=sys.stderr)
+        _report_unassessed(unassessed)
         if added_themes:
             print(f"  Defined {len(added_themes)} CSF Function themes so the board rollup is not "
                   f"all Unclassified: {', '.join(added_themes)}.\n"
@@ -1759,7 +1781,17 @@ def _cmd_import_gaps(args: list[str]) -> int:
         tail = " (preview only — nothing written; add --write to apply)" if into else \
                " (preview only — pass --into <register.rr> --write to apply)"
         print(f"\n# {result['added']} added, {result['updated']} updated{tail}", file=sys.stderr)
+        _report_unassessed(unassessed)
     return 0
+
+
+def _report_unassessed(unassessed: list[dict]) -> None:
+    if unassessed:
+        n = len(unassessed)
+        print(f"  Skipped {n} unassessed row{'' if n == 1 else 's'}: an outcome nobody has rated "
+              f"is not a gap, so no risk was written for {'it' if n == 1 else 'them'}.\n"
+              f"  Rate {'it' if n == 1 else 'them'} in nist-csf and export again.",
+              file=sys.stderr)
 
 
 def _cmd_self_test(_: list[str]) -> int:

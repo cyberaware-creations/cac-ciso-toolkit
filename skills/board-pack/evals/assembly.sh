@@ -110,10 +110,11 @@ eq "the same sections appear in both, only re-ordered" "7" \
    "$("$PY" -c 'import json,sys;print(len(json.load(open(sys.argv[1]))["sections"]))' "$work/ac.json")"
 
 # --- 7-9. headline figures are READ from the producers ------------------------
-# Seventeen: the twelve from the original five producers, plus vendor's three and AI's two.
+# Eighteen: the twelve from the original five producers, plus vendor's three and AI's two,
+# plus posture's "outcomes not yet assessed" (BL-295: an unrated outcome is not a gap).
 # Pinned by number on purpose — a headline appearing or vanishing is a change to what a board
 # reads, and it should have to be typed here first.
-eq "seventeen headline figures, read from seven producers" "17" "$(q 'len(p["headlines"])')"
+eq "eighteen headline figures, read from seven producers" "18" "$(q 'len(p["headlines"])')"
 eq "and each names the section that computed it" "True" \
    "$(q 'all(h["section"] in {s["section"] for s in p["sections"]} for h in p["headlines"])')"
 # The assembler must not invent or format a figure the producer did not compute. Counts stay

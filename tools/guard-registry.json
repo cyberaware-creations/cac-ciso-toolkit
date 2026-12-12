@@ -88,6 +88,11 @@
       "forbids": "a board sentence with no consequence; a decision that decides nothing"
     },
     {
+      "path": "skills/board-pack/evals/unassessed-not-a-gap.sh",
+      "role": "guard",
+      "forbids": "an outcome nobody has rated counted as a gap, at export, import or pack headline (BL-295)"
+    },
+    {
       "path": "skills/board-pack/evals/section-contract.sh",
       "role": "not-a-guard",
       "reason": "Behavioural suite over the real CLI. Asserts what the engine DOES, not a defect it forbids."

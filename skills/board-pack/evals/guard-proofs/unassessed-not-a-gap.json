@@ -1,0 +1,42 @@
+{
+  "guard": "skills/board-pack/evals/unassessed-not-a-gap.sh",
+  "forbids": "an outcome nobody has rated counted as a gap: exported as rating 0, imported as a risk, or headlined in the pack",
+  "note": "Enrolled at birth (BL-295). Three hops misread the same thing in the 2026-12-10 dry run, so there are three halves, one per hop, and each mutation re-opens exactly one hop. A fix at one hop that the next hop undoes is not a fix, which is why one suite carries all three.",
+  "mutations": [
+    {
+      "half": "export",
+      "why": "export-gaps goes back to exporting every targeted outcome by default, so a 14-of-106 profile hands 104 rows to the importer.",
+      "defeats": [
+        "export-gaps exports the 12 rated gaps and nothing else by default",
+        "no default row carries an unassessed note"
+      ],
+      "file": "skills/nist-csf/scripts/profile_analysis.py",
+      "find": "    include_unassessed = opt.get(\"include-unassessed\") is True\n",
+      "replace": "    include_unassessed = True\n"
+    },
+    {
+      "half": "import",
+      "why": "import-gaps stops telling an unrated row from a rated one and writes a risk for every row it is handed, including the ones whose current_tier is empty and the legacy rows whose note says unassessed.",
+      "defeats": [
+        "import-gaps adds the 12 rated gaps only",
+        "no risk is written for a Subcategory nobody rated",
+        "a pre-fix CSV (0 plus an unassessed note) is read the same way: 12 risks",
+        "and none of them says CSF rating 0 for an unrated outcome"
+      ],
+      "file": "skills/risk-register/scripts/score_register.py",
+      "find": "    rated = [r for r in rows if not _row_unassessed(r)]\n",
+      "replace": "    rated = list(rows)\n"
+    },
+    {
+      "half": "pack",
+      "why": "the producer's below-target count goes back to counting every gap row, unrated ones included, so the pack headline reads 104 again.",
+      "defeats": [
+        "the pack counts outcomes short of target among assessed outcomes only",
+        "the rendered page states the 92 not yet assessed and never says 104"
+      ],
+      "file": "skills/nist-csf/scripts/profile_analysis.py",
+      "find": "            \"belowTarget\": sum(1 for g in gaps if g.get(\"current\") is not None),\n",
+      "replace": "            \"belowTarget\": len(gaps),\n"
+    }
+  ]
+}

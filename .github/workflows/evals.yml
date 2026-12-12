@@ -153,6 +153,12 @@ jobs:
       - name: Deck fit (board-pack), on the floor
         run: PY="$(command -v python3)" ./skills/board-pack/evals/deck-fit.sh
 
+      # BL-295. A diagnostic in its first weeks has most outcomes unrated, and three hops
+      # read "unrated" as "rated 0": the gap export, the risk import and the pack headline.
+      # One suite covers all three, because a fix at one hop the next hop undoes is no fix.
+      - name: An unrated outcome is not a gap (export, import, pack), on the floor
+        run: PY="$(command -v python3)" ./skills/board-pack/evals/unassessed-not-a-gap.sh
+
       # incident-materiality shipped in Phase C with three suites and none of them listed
       # here. The disclosure-clock suite is the one that matters most: the SEC window runs
       # from the determination and not from discovery, and an off-by-one in business-day

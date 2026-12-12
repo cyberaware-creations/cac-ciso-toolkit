@@ -398,6 +398,7 @@ prove only that the fixture still works.
 | `no-regime-dates.sh` | `ai-register` | a regulatory date in prose; an uncited obligation | static · dataset |
 | `no-priority-score.sh` | `attention-surface` | a computed priority ordering the escalations | static · behavioural |
 | `outcome-framing.sh` | `board-pack` | a board sentence with no consequence; a decisions entry that decides nothing | consequence-floor · decision-hard-rule |
+| `unassessed-not-a-gap.sh` | `board-pack` | an outcome nobody has rated counted as a gap: exported as rating 0, imported as a risk, or headlined in the pack (BL-295) | export · import · pack |
 | `decisions-render.sh` | `ai-register` | a decision rendered as a raw Python dict repr instead of its text | render |
 | `decisions-render.sh` | `exceptions-register` | a decision rendered as a raw Python dict repr instead of its text | render |
 | `decisions-render.sh` | `incident-materiality` | a decision rendered as a raw Python dict repr instead of its text | render |

@@ -33,7 +33,9 @@ Read-only:
                for the Cyber AI Profile scoping question, from `ai_register.py export-signal`.
                Counts only; the question is still asked, and still answered here.
   diff         <store.csfp> [--label L] [--json]   Compare current state to a snapshot.
-  export-gaps  <store.csfp> [--out F]              Gap CSV for `risk-register import-gaps`.
+  export-gaps  <store.csfp> [--out F] [--include-unassessed]
+                                                    Gap CSV for `risk-register import-gaps`.
+                                                    Rated gaps only unless --include-unassessed.
   queue        <store.csfp> [--top N] [--json]      What to confirm next, ranked.
   elicit       <store.csfp> [--top N] [--json]      Cold-start questions still worth asking.
   self-test                                        Assert engine math against the fixture.
@@ -745,6 +747,10 @@ def _completeness_of(subset: list[dict], expected: int = None) -> dict:
         # Absent from the store entirely. Reported rather than folded into `inScope` alone,
         # so a reader can tell "not yet rated" from "not in this Profile at all".
         "notInStore": missing,
+        # BL-295. In scope and carrying no rating, stated as its own figure because the
+        # board-pack headline needs it and a consumer must read a count, never derive one.
+        "notAssessed": len(scoped) + missing
+                       - sum(1 for a in scoped if a.get("current") is not None),
     }
 
 
@@ -3852,6 +3858,14 @@ def _cmd_analyze(args):
         "queue": build_queue(store["assessments"], store.get("intake", []), evidence,
                              index, rank, queue_top),
         "gaps": gaps,
+        # BL-295. `gaps` ranks distance to Target and counts an unrated outcome from 0, which
+        # suits a working view that asks "what next?". It does not suit a headline: a
+        # 14-of-106 diagnostic read "104 outcomes short of target" when 12 were. So the split
+        # is stated here, by the skill that owns it, for every consumer to read unchanged.
+        "gapSummary": {
+            "belowTarget": sum(1 for g in gaps if g.get("current") is not None),
+            "unassessedTargeted": sum(1 for g in gaps if g.get("current") is None),
+        },
         "playbook": build_playbook(gaps, settings, guidance, top),
         "attention": attention_lists(store, index, today, rep["ageThresholdDays"], top=top),
         "actionItems": {
@@ -3944,10 +3958,21 @@ EXPORT_COLUMNS = ["subcategory_id", "function_id", "category_id", "current_tier"
 
 def _cmd_export_gaps(args):
     pos, opt = parse_flags(args)
-    path = _require_store(pos, "usage: export-gaps <store.csfp> [--out gaps.csv]")
+    path = _require_store(pos, "usage: export-gaps <store.csfp> [--out gaps.csv] "
+                                   "[--include-unassessed]")
     core = load_core(); index = index_subcategories(core)
     store = load_store(path)
     rows = compute_gaps(store["assessments"], store["profile"]["settings"], index)
+    # BL-295. An outcome nobody has rated is not an outcome rated 0, and it is not a gap.
+    # `compute_gaps` treats a null current as 0 because the dashboards rank distance to
+    # Target, but this file is a hand-off: `risk-register import-gaps` turns every row into a
+    # risk. Exporting the unrated as 0 turned a 14-of-106 diagnostic into 104 "gaps" and 92
+    # risks nobody had looked at. So the default is rated gaps only, and the unrated travel
+    # only on request — with `current_tier` EMPTY, which the importer skips and counts.
+    include_unassessed = opt.get("include-unassessed") is True
+    unassessed = [r for r in rows if r["current"] is None]
+    if not include_unassessed:
+        rows = [r for r in rows if r["current"] is not None]
 
     buf = io.StringIO()
     w = csv.writer(buf)
@@ -3960,7 +3985,7 @@ def _cmd_export_gaps(args):
             (next(iter(r["examples"]), "") or "")[:160],
         ] if x)
         w.writerow([r["subcategoryId"], r["functionId"], r["categoryId"],
-                    r["current"] if r["current"] is not None else 0, r["target"],
+                    r["current"] if r["current"] is not None else "", r["target"],
                     r["priority"], r["text"], note])
 
     dest = _s(opt.get("out")) if isinstance(opt.get("out"), (str, list)) else None
@@ -3968,6 +3993,14 @@ def _cmd_export_gaps(args):
         with open(dest, "w", newline="", encoding="utf-8") as fh:
             fh.write(buf.getvalue())
         print(f"Wrote {dest} — {len(rows)} gap rows.")
+        if unassessed and not include_unassessed:
+            print(f"  {len(unassessed)} targeted outcome{'' if len(unassessed) == 1 else 's'} "
+                  f"not yet assessed {'was' if len(unassessed) == 1 else 'were'} left out: "
+                  f"unrated is not a gap. Pass --include-unassessed to list them with an "
+                  f"empty current_tier.")
+        elif unassessed:
+            print(f"  {len(unassessed)} of those rows are NOT YET ASSESSED and carry an empty "
+                  f"current_tier; import-gaps skips them.")
         # Both commands, in order. `--into` alone is a preview that writes nothing, so a
         # message showing only that step invites the reader to believe the register was
         # updated when it was not.
@@ -4154,7 +4187,7 @@ def _cmd_self_test(_args):
     # measuring itself, and presenting a complete-looking picture of 10% of the framework.
     comp = compute_completeness(store["assessments"], index, core)
     eq(comp["overall"], {"total": 106, "inScope": 105, "notApplicable": 1, "assessed": 8,
-                         "targeted": 8, "notInStore": 96},
+                         "targeted": 8, "notInStore": 96, "notAssessed": 97},
        "overall completeness counts against the Core, not the store")
     # The load-bearing property, asserted rather than left implicit in the numbers above: a
     # Subcategory the Core has and the store does not is UNASSESSED, never out of scope.

@@ -362,6 +362,12 @@ python3 scripts/profile_analysis.py export-gaps acme.csfp --out gaps.csv
 python3 ../risk-register/scripts/score_register.py import-gaps gaps.csv --into acme.rr
 ```
 
+**Only rated gaps are exported by default.** A Subcategory nobody has rated is not yet assessed — it is
+not rated 0 and it is not a gap — so `export-gaps` leaves it out and says how many it left out. Pass
+`--include-unassessed` to list those rows too: they carry an **empty** `current_tier`, never 0, and
+`import-gaps` skips and counts them rather than writing a risk nobody has looked at (BL-295). A part-done
+assessment is the normal state of a diagnostic's first weeks; 14 of 106 rated exports 12 gaps, not 104.
+
 Dedupes on `csfSubcategoryId`, so re-exporting after a review updates the matching risks rather than
 duplicating them. Note that the CSV contract names its rating columns `current_tier`/`target_tier`
 for historical reasons — they carry **achievement ratings, not CSF Tiers**. Never let that column
