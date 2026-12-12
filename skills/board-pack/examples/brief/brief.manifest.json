@@ -1,0 +1,21 @@
+{
+  "manifestVersion": 1,
+  "client": "Fernbrook Health Data, Inc. (fictional)",
+  "period": "Diagnostic, December 2026 (fictional example)",
+  "asOf": "2026-12-10",
+  "audience": "board",
+  "mode": "diagnostic",
+  "context": "ctx.json",
+  "plan": "plan.json",
+  "certifications": [
+    {"framework": "iso-27001-2022", "target": "Certification readiness review by Q4 2027 (fictional)", "source": "CEO (fictional) to the first health-system customer"},
+    {"framework": "soc2", "target": "SOC 2 Type II report by Q3 2027 (fictional)", "source": "CEO (fictional), Questionnaire B5"}
+  ],
+  "sections": [
+    {"section": "posture",    "store": "posture.csfp"},
+    {"section": "risk",       "store": "risks.rr", "translations": "risk-translations.json"},
+    {"section": "exceptions", "store": "exceptions.exc"},
+    {"section": "vendor",     "store": "vendors.vnd"},
+    {"section": "ai",         "store": "ai.air"}
+  ]
+}

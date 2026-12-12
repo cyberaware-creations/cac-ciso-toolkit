@@ -1,0 +1,27 @@
+{
+  "guard": "skills/board-pack/evals/short-report.sh",
+  "forbids": "a short-report plan item that cites nothing the pack holds, and a capped list that overflows its cap without saying so",
+  "note": "Enrolled at birth (BL-294). The short report's whole claim is that it is short and that every plan item points at a record; both halves are mutated in the renderer, never in the fixture, because the fixture is what the guard protects.",
+  "mutations": [
+    {
+      "half": "plan-cites",
+      "why": "the renderer stops checking that a cited ID is in the pack, so a plan item can cite R-999 and print as if it acted on a real risk.",
+      "defeats": [
+        "a plan item citing an ID the pack does not hold is refused"
+      ],
+      "file": "skills/board-pack/renderers/render_brief.py",
+      "find": "        unknown = [c for c in cites if c not in citable]\n",
+      "replace": "        unknown = []\n"
+    },
+    {
+      "half": "caps",
+      "why": "the escalation cap stops biting, so an overfilled register runs the report past its length with nothing on the page saying so.",
+      "defeats": [
+        "escalations are capped at 6, with the rest counted"
+      ],
+      "file": "skills/board-pack/renderers/render_brief.py",
+      "find": "CAP_ESCALATIONS = 6\n",
+      "replace": "CAP_ESCALATIONS = 60\n"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "_comment": "Dry run on a FICTIONAL company. Board-language sidecar written with the ciso-board-translation method. Every figure is read from risks.rr: 12 risks tracked, 3 above the medium appetite, no prior snapshot.",
+  "section": "risk",
+  "contractVersion": 1,
+  "generatedBy": "ciso-board-translation",
+  "asOf": "2026-12-10",
+  "executiveSummary": "This is the first review of Fernbrook's security risks, so there is no trend yet. Twelve risks are tracked, and three sit above a medium appetite that management set as a working assumption because the board has never stated one. Those three are an MSP administrator account without multi-factor authentication, patient-data backups that have never been restored, and an incident response plan that has never been tested. Each could stop clinic operations or cause the company to miss the 10-day breach notice in its clinic BAAs. The other nine came from the assessment and are still being worded and scored.",
+  "risks": {
+    "R-008": "Anyone who phishes the MSP's shared administrator password controls Okta and every application behind it, so one stolen credential could expose the patient records held for every clinic.",
+    "R-010": "Backups of the patient data store have never been restored, so a ransomware event could leave clinics without schedules for days while the BAA notice clock runs.",
+    "R-012": "Without a tested plan or a response retainer, a breach is likely to miss the 10-day customer notice the clinic BAAs require, which puts renewals at risk."
+  },
+  "decisions": [
+    {"text": "Set the company's security risk appetite, or record that management's working appetite of medium stands until the board sets one.", "altitude": "board"},
+    {"text": "Fund a tested restore of the patient data store and an incident response retainer this quarter, or record the board's acceptance of both residuals with a named owner.", "altitude": "board"},
+    {"text": "Approve the MSP's move to Okta MFA by 2027-03-10, or extend exception X-001 with the CEO's signature.", "altitude": "management"}
+  ]
+}

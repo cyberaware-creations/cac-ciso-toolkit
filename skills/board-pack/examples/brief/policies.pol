@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "family": "policy-register",
+  "meta": {
+    "orgName": "Fernbrook Health Data, Inc. (fictional)",
+    "owner": "Fractional CISO (fictional)",
+    "scopeNote": "",
+    "asOf": "2026-12-12"
+  },
+  "settings": {
+    "reviewIntervalDays": 365,
+    "dueWindowDays": 30
+  },
+  "policies": [
+    {
+      "id": "P-001",
+      "kind": "policy",
+      "title": "Information Security Policy",
+      "owner": "CTO (fictional)",
+      "version": "0.3",
+      "state": "draft",
+      "mappedTo": [],
+      "approval": null,
+      "review": {
+        "intervalDays": 365,
+        "lastOn": null,
+        "nextOn": null
+      },
+      "acknowledgement": {
+        "required": false,
+        "cadence": []
+      },
+      "supersededOn": null,
+      "supersededBy": null,
+      "supersedes": null,
+      "note": "",
+      "createdAt": "2026-12-12T17:35:02+00:00"
+    },
+    {
+      "id": "P-002",
+      "kind": "policy",
+      "title": "Access Control Policy",
+      "owner": "CTO (fictional)",
+      "version": "0.2",
+      "state": "draft",
+      "mappedTo": [],
+      "approval": null,
+      "review": {
+        "intervalDays": 365,
+        "lastOn": null,
+        "nextOn": null
+      },
+      "acknowledgement": {
+        "required": false,
+        "cadence": []
+      },
+      "supersededOn": null,
+      "supersededBy": null,
+      "supersedes": null,
+      "note": "",
+      "createdAt": "2026-12-12T17:35:02+00:00"
+    }
+  ],
+  "proposals": [],
+  "history": [
+    {
+      "event": "add",
+      "target": "P-001",
+      "actor": "Fractional CISO (fictional)",
+      "ts": "2026-12-12T17:35:02+00:00",
+      "detail": {
+        "title": "Information Security Policy",
+        "kind": "policy"
+      }
+    },
+    {
+      "event": "add",
+      "target": "P-002",
+      "actor": "Fractional CISO (fictional)",
+      "ts": "2026-12-12T17:35:02+00:00",
+      "detail": {
+        "title": "Access Control Policy",
+        "kind": "policy"
+      }
+    }
+  ],
+  "createdAt": "2026-12-12T17:35:02+00:00",
+  "updatedAt": "2026-12-12T17:35:02+00:00"
+}

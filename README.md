@@ -380,6 +380,10 @@ skills produce, and outputs it as a print-ready document and an editable PowerPo
   analysis rather than recomputed, and every sentence comes from `ciso-board-translation`. A slot
   with no translation renders a **visible placeholder**, never an invented line — a board pack is
   the one artifact where a plausible sentence is worse than an obvious hole.
+- **A short report from the same pack.** `"mode": "diagnostic"` or `"new-role"` renders a capped,
+  3-5 page document (`renderers/render_brief.py`) for a client diagnostic or a new role's first 90
+  days. Every 30/60/90 plan item must cite a record the pack holds, and certification readiness is
+  shown only as the crosswalk lens's own counts, never a percentage.
 - **A versioned section contract.** Each producer writes a `*.board.json` the assembler validates
   before reading; a section that does not meet the contract is reported, not guessed at.
 - **The audience changes the reading order, never the facts.** The audit-committee pack leads with
@@ -549,6 +553,7 @@ python3 skills/board-pack/scripts/assemble_pack.py self-test               # con
 ./skills/board-pack/evals/section-contract.sh            # the contract every producer writes to
 ./skills/board-pack/evals/deck-contrast.sh               # WCAG AA in the .pptx, from its own XML
 ./skills/board-pack/evals/deck-fit.sh                    # the deck holds what the pack put in it
+./skills/board-pack/evals/short-report.sh                # caps, cited plan items, no readiness %
 
 ./skills/nist-csf/evals/board-safety.sh                   # each of these six guards its own views
 ./skills/metrics-register/evals/board-safety.sh

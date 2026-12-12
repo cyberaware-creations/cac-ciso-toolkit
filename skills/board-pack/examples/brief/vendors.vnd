@@ -1,0 +1,221 @@
+{
+  "schemaVersion": 1,
+  "family": "vendor-register",
+  "meta": {
+    "orgName": "Fernbrook Health Data, Inc. (fictional)",
+    "preparedBy": "Fractional CISO (fictional)",
+    "scopeNote": "",
+    "asOf": "2026-12-12"
+  },
+  "settings": {
+    "criticalityScale": [
+      "low",
+      "moderate",
+      "high"
+    ],
+    "scaleVersion": "v2",
+    "cadenceDays": {
+      "high": 365,
+      "moderate": 730
+    },
+    "exitTestStaleDays": 730,
+    "traceMaxHops": 2,
+    "evidenceGraceDays": 365,
+    "proposalStaleDays": 30
+  },
+  "vendors": [
+    {
+      "id": "V-001",
+      "name": "Amazon Web Services",
+      "jurisdiction": "US",
+      "groupParent": "",
+      "identifiers": {},
+      "designations": [],
+      "provenance": {
+        "value": "Amazon Web Services",
+        "declaredBy": "Fractional CISO (fictional)",
+        "declaredOn": "2026-12-12",
+        "basis": ""
+      }
+    },
+    {
+      "id": "V-002",
+      "name": "Bayline IT Services (fictional MSP)",
+      "jurisdiction": "US-CA",
+      "groupParent": "",
+      "identifiers": {},
+      "designations": [],
+      "provenance": {
+        "value": "Bayline IT Services (fictional MSP)",
+        "declaredBy": "Fractional CISO (fictional)",
+        "declaredOn": "2026-12-12",
+        "basis": ""
+      }
+    }
+  ],
+  "arrangements": [
+    {
+      "id": "VA-001",
+      "vendorRef": "V-001",
+      "entityRef": "Fernbrook Health Data, Inc. (fictional)",
+      "services": "Production hosting",
+      "supports": "Production AWS account",
+      "owner": "CTO (fictional)",
+      "startsOn": "",
+      "endsOn": "",
+      "cost": "",
+      "gvsc": [],
+      "sr": [],
+      "subcontractors": [],
+      "exit": {
+        "documentedOn": "",
+        "testedOn": "",
+        "note": ""
+      },
+      "requirements": [],
+      "evidence": [],
+      "proposals": [],
+      "assessments": [],
+      "criticality": {
+        "derived": "high",
+        "derivedOn": "2026-12-12",
+        "trace": [
+          "Production AWS account"
+        ],
+        "truncated": false,
+        "derivedFromLevel": "high",
+        "confirmed": {
+          "value": "high",
+          "by": "Fractional CISO (fictional)",
+          "on": "2026-12-12",
+          "basis": "Hosts the crown jewel; no second region",
+          "scaleVersion": "v2",
+          "againstDerived": "high"
+        }
+      },
+      "retired": null,
+      "priorArrangementRef": ""
+    },
+    {
+      "id": "VA-002",
+      "vendorRef": "V-002",
+      "entityRef": "Fernbrook Health Data, Inc. (fictional)",
+      "services": "Managed IT and Okta administration",
+      "supports": "Production AWS account",
+      "owner": "Head of Operations (fictional)",
+      "startsOn": "",
+      "endsOn": "",
+      "cost": "",
+      "gvsc": [],
+      "sr": [],
+      "subcontractors": [],
+      "exit": {
+        "documentedOn": "",
+        "testedOn": "",
+        "note": ""
+      },
+      "requirements": [],
+      "evidence": [],
+      "proposals": [],
+      "assessments": [],
+      "criticality": {
+        "derived": "high",
+        "derivedOn": "2026-12-12",
+        "trace": [
+          "Production AWS account"
+        ],
+        "truncated": false,
+        "derivedFromLevel": "high",
+        "confirmed": {
+          "value": "high",
+          "by": "Fractional CISO (fictional)",
+          "on": "2026-12-12",
+          "basis": "Holds the shared admin account for Okta",
+          "scaleVersion": "v2",
+          "againstDerived": "high"
+        }
+      },
+      "retired": null,
+      "priorArrangementRef": ""
+    }
+  ],
+  "history": [
+    {
+      "event": "vendor-added",
+      "target": "V-001",
+      "actor": "Fractional CISO (fictional)",
+      "ts": "2026-12-12T17:35:02+00:00",
+      "why": "Amazon Web Services"
+    },
+    {
+      "event": "vendor-added",
+      "target": "V-002",
+      "actor": "Fractional CISO (fictional)",
+      "ts": "2026-12-12T17:35:02+00:00",
+      "why": "Bayline IT Services (fictional MSP)"
+    },
+    {
+      "event": "arrangement-added",
+      "target": "VA-001",
+      "actor": "Fractional CISO (fictional)",
+      "ts": "2026-12-12T17:35:02+00:00",
+      "why": "Production hosting",
+      "detail": {
+        "vendorRef": "V-001",
+        "owner": "CTO (fictional)"
+      }
+    },
+    {
+      "event": "arrangement-added",
+      "target": "VA-002",
+      "actor": "Fractional CISO (fictional)",
+      "ts": "2026-12-12T17:35:02+00:00",
+      "why": "Managed IT and Okta administration",
+      "detail": {
+        "vendorRef": "V-002",
+        "owner": "Head of Operations (fictional)"
+      }
+    },
+    {
+      "event": "scale-set",
+      "target": "settings",
+      "actor": "",
+      "ts": "2026-12-12T17:35:02+00:00",
+      "why": "low, moderate, high",
+      "detail": {
+        "scaleVersion": "v2"
+      }
+    },
+    {
+      "event": "classified",
+      "target": "VA-001",
+      "actor": "Fractional CISO (fictional)",
+      "ts": "2026-12-12T17:35:02+00:00",
+      "why": "confirmed high",
+      "detail": {
+        "derived": "high",
+        "trace": [
+          "Production AWS account"
+        ],
+        "truncated": false
+      }
+    },
+    {
+      "event": "classified",
+      "target": "VA-002",
+      "actor": "Fractional CISO (fictional)",
+      "ts": "2026-12-12T17:35:02+00:00",
+      "why": "confirmed high",
+      "detail": {
+        "derived": "high",
+        "trace": [
+          "Production AWS account"
+        ],
+        "truncated": false
+      }
+    }
+  ],
+  "snapshots": [],
+  "createdAt": "2026-12-12T17:35:02+00:00",
+  "updatedAt": "2026-12-12T17:35:02+00:00"
+}

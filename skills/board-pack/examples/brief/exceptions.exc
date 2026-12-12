@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "family": "exceptions-register",
+  "meta": {
+    "clientName": "Fernbrook Health Data, Inc. (fictional)",
+    "owner": "Fractional CISO (fictional)",
+    "scopeNote": "",
+    "asOf": "2026-12-12"
+  },
+  "settings": {
+    "dueWindowDays": 30
+  },
+  "acceptances": [],
+  "exceptions": [
+    {
+      "id": "X-001",
+      "title": "MSP shared admin account without MFA",
+      "deviationFrom": "Access Control Policy draft 0.2: MFA on every account",
+      "compensatingControl": "Account restricted to the MSP office IP range",
+      "approver": "CEO (fictional)",
+      "justification": "MSP tooling cannot use Okta MFA until its Q1 upgrade",
+      "acceptedDate": "2026-12-10",
+      "revalidationDate": "2027-03-10",
+      "expiryDate": "2027-06-10",
+      "status": "active",
+      "riskIds": [],
+      "csfSubcategoryIds": [
+        "PR.AA-03"
+      ],
+      "incidentIds": [],
+      "magnitude": null,
+      "notes": ""
+    }
+  ],
+  "history": [
+    {
+      "event": "register-created",
+      "target": "exceptions.exc",
+      "actor": "Fractional CISO (fictional)",
+      "ts": "2026-12-12T17:35:02+00:00"
+    },
+    {
+      "event": "exception-added",
+      "target": "X-001",
+      "actor": "Fractional CISO (fictional)",
+      "ts": "2026-12-12T17:35:02+00:00",
+      "detail": {
+        "title": "MSP shared admin account without MFA",
+        "deviationFrom": "Access Control Policy draft 0.2: MFA on every account"
+      }
+    }
+  ],
+  "createdAt": "2026-12-12T17:35:02+00:00",
+  "updatedAt": "2026-12-12T17:35:02+00:00"
+}

@@ -93,6 +93,11 @@
       "forbids": "an outcome nobody has rated counted as a gap, at export, import or pack headline (BL-295)"
     },
     {
+      "path": "skills/board-pack/evals/short-report.sh",
+      "role": "guard",
+      "forbids": "a short-report plan item citing nothing the pack holds; a capped list that overflows silently (BL-294)"
+    },
+    {
       "path": "skills/board-pack/evals/section-contract.sh",
       "role": "not-a-guard",
       "reason": "Behavioural suite over the real CLI. Asserts what the engine DOES, not a defect it forbids."

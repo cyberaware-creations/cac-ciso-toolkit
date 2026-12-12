@@ -1,0 +1,225 @@
+{
+  "schemaVersion": 1,
+  "family": "business-context",
+  "meta": {
+    "orgName": "Fernbrook Health Data, Inc. (fictional)",
+    "preparedBy": "Fractional CISO (fictional), fractional CISO",
+    "scopeNote": "Diagnostic dry run on invented data, 2026-12-10",
+    "fiscalYearEnd": "",
+    "asOf": "2026-12-12"
+  },
+  "settings": {
+    "reviewCadenceDays": 365
+  },
+  "profile": {
+    "listedEntity": {
+      "value": false,
+      "declaredBy": "Outside counsel (fictional)",
+      "declaredOn": "2026-12-12",
+      "basis": "Privately held; venture-backed (dry run)"
+    },
+    "secItem105Scope": {
+      "value": false,
+      "declaredBy": "Outside counsel (fictional)",
+      "declaredOn": "2026-12-12",
+      "basis": "No registered securities and no reporting obligation (dry run)"
+    },
+    "regulatedDataHeld": {
+      "value": true,
+      "declaredBy": "Outside counsel (fictional)",
+      "declaredOn": "2026-12-12",
+      "basis": "Holds PHI as a business associate of clinic customers (dry run)"
+    },
+    "aiInUse": {
+      "value": true,
+      "declaredBy": "CTO (fictional)",
+      "declaredOn": "2026-12-12",
+      "basis": "AI care-summary feature in beta; staff use AI assistants (Questionnaire B18-B19)"
+    },
+    "headcountBand": {
+      "value": "51-200",
+      "declaredBy": "CEO (fictional)",
+      "declaredOn": "2026-12-12",
+      "basis": "Questionnaire B2: 92 employees, 14 contractors"
+    }
+  },
+  "context": {
+    "segments": [
+      "Clinic platform subscriptions",
+      "Analytics add-on"
+    ],
+    "crownJewels": [
+      {
+        "system": "Production AWS account",
+        "enables": "every clinic's daily schedule and care-gap reports",
+        "atStake": "patient records for every clinic customer, held under their BAAs",
+        "declaredBy": "CEO (fictional)",
+        "declaredOn": "2026-12-12",
+        "basis": "Questionnaire B6 and B7",
+        "criticality": {
+          "value": "high",
+          "declaredBy": "CEO (fictional)",
+          "declaredOn": "2026-12-12",
+          "basis": "CEO, Questionnaire B6: a day down stops every clinic (dry run)"
+        },
+        "sensitivity": {
+          "value": "PHI held for customers",
+          "declaredBy": "CEO (fictional)",
+          "declaredOn": "2026-12-12",
+          "basis": "CTO interview, 2026-12-10 (dry run)"
+        },
+        "dependsOn": [
+          "Okta",
+          "GitHub"
+        ]
+      },
+      {
+        "system": "GitHub organization",
+        "enables": "every product release",
+        "atStake": "all source code and the deploy credentials for production",
+        "declaredBy": "CTO (fictional)",
+        "declaredOn": "2026-12-12",
+        "basis": "CTO interview question 2"
+      }
+    ],
+    "strategicGoals": [
+      "SOC 2 Type II report by Q3 2027",
+      "Close the first health-system contract, which requires a security review"
+    ],
+    "boardTolerance": [],
+    "obligations": [
+      "Clinic BAAs: notify the customer of a breach of their data within 10 days",
+      "Clinic MSA: annual third-party penetration test, report shared on request"
+    ],
+    "revenue": {
+      "exact": 14200000.0,
+      "currency": "USD",
+      "fiscalYear": "FY2026",
+      "declaredBy": "CFO (fictional)",
+      "declaredOn": "2026-12-12",
+      "basis": "FY2026 management accounts, unaudited (dry run)"
+    }
+  },
+  "history": [
+    {
+      "event": "segments-added",
+      "target": "Clinic platform subscriptions",
+      "ts": "2026-12-12T17:34:59+00:00"
+    },
+    {
+      "event": "segments-added",
+      "target": "Analytics add-on",
+      "ts": "2026-12-12T17:34:59+00:00"
+    },
+    {
+      "event": "strategicGoals-added",
+      "target": "SOC 2 Type II report by Q3 2027",
+      "ts": "2026-12-12T17:34:59+00:00"
+    },
+    {
+      "event": "strategicGoals-added",
+      "target": "Close the first health-system contract, which requires a sec",
+      "ts": "2026-12-12T17:34:59+00:00"
+    },
+    {
+      "event": "revenue-set",
+      "target": "FY2026",
+      "ts": "2026-12-12T17:34:59+00:00",
+      "why": "FY2026 management accounts, unaudited (dry run)",
+      "detail": {
+        "currency": "USD"
+      }
+    },
+    {
+      "event": "crown-jewel-added",
+      "target": "Production AWS account",
+      "ts": "2026-12-12T17:34:59+00:00",
+      "why": "patient records for every clinic customer, held under their BAAs",
+      "detail": {
+        "enables": "every clinic's daily schedule and care-gap reports"
+      }
+    },
+    {
+      "event": "crown-jewel-added",
+      "target": "GitHub organization",
+      "ts": "2026-12-12T17:34:59+00:00",
+      "why": "all source code and the deploy credentials for production",
+      "detail": {
+        "enables": "every product release"
+      }
+    },
+    {
+      "event": "obligations-added",
+      "target": "Clinic BAAs: notify the customer of a breach of their data w",
+      "ts": "2026-12-12T17:34:59+00:00"
+    },
+    {
+      "event": "obligations-added",
+      "target": "Clinic MSA: annual third-party penetration test, report shar",
+      "ts": "2026-12-12T17:34:59+00:00"
+    },
+    {
+      "event": "flag-declared",
+      "target": "listedEntity",
+      "ts": "2026-12-12T17:34:59+00:00",
+      "why": "Privately held; venture-backed (dry run)",
+      "detail": {
+        "from": null,
+        "to": false,
+        "declaredBy": "Outside counsel (fictional)",
+        "declaredOn": "2026-12-12"
+      }
+    },
+    {
+      "event": "flag-declared",
+      "target": "secItem105Scope",
+      "ts": "2026-12-12T17:34:59+00:00",
+      "why": "No registered securities and no reporting obligation (dry run)",
+      "detail": {
+        "from": null,
+        "to": false,
+        "declaredBy": "Outside counsel (fictional)",
+        "declaredOn": "2026-12-12"
+      }
+    },
+    {
+      "event": "flag-declared",
+      "target": "regulatedDataHeld",
+      "ts": "2026-12-12T17:34:59+00:00",
+      "why": "Holds PHI as a business associate of clinic customers (dry run)",
+      "detail": {
+        "from": null,
+        "to": true,
+        "declaredBy": "Outside counsel (fictional)",
+        "declaredOn": "2026-12-12"
+      }
+    },
+    {
+      "event": "flag-declared",
+      "target": "aiInUse",
+      "ts": "2026-12-12T17:34:59+00:00",
+      "why": "AI care-summary feature in beta; staff use AI assistants (Questionnaire B18-B19)",
+      "detail": {
+        "from": null,
+        "to": true,
+        "declaredBy": "CTO (fictional)",
+        "declaredOn": "2026-12-12"
+      }
+    },
+    {
+      "event": "flag-declared",
+      "target": "headcountBand",
+      "ts": "2026-12-12T17:35:00+00:00",
+      "why": "Questionnaire B2: 92 employees, 14 contractors",
+      "detail": {
+        "from": null,
+        "to": "51-200",
+        "declaredBy": "CEO (fictional)",
+        "declaredOn": "2026-12-12"
+      }
+    }
+  ],
+  "snapshots": [],
+  "createdAt": "2026-12-12T17:34:59+00:00",
+  "updatedAt": "2026-12-12T17:35:00+00:00"
+}

@@ -159,6 +159,12 @@ jobs:
       - name: An unrated outcome is not a gap (export, import, pack), on the floor
         run: PY="$(command -v python3)" ./skills/board-pack/evals/unassessed-not-a-gap.sh
 
+      # BL-294. The short report (diagnostic / first 90 days): caps hold and say what they left
+      # out, every plan item cites a record the pack holds, unrated is never a gap, and the
+      # certification section carries no percentage and no "compliant".
+      - name: Short report (board-pack), on the floor
+        run: PY="$(command -v python3)" ./skills/board-pack/evals/short-report.sh
+
       # incident-materiality shipped in Phase C with three suites and none of them listed
       # here. The disclosure-clock suite is the one that matters most: the SEC window runs
       # from the determination and not from discovery, and an off-by-one in business-day

@@ -1,0 +1,240 @@
+{
+  "contractVersion": "CAC-AP-1",
+  "schemaVersion": 1,
+  "orgName": "Fernbrook Health Data, Inc. (fictional)",
+  "profileVersion": "unreviewed",
+  "profileReviewedOn": "",
+  "profile": {
+    "listedEntity": {
+      "value": false,
+      "declaredBy": "Outside counsel (fictional)",
+      "declaredOn": "2026-12-12",
+      "basis": "Privately held; venture-backed (dry run)"
+    },
+    "secItem105Scope": {
+      "value": false,
+      "declaredBy": "Outside counsel (fictional)",
+      "declaredOn": "2026-12-12",
+      "basis": "No registered securities and no reporting obligation (dry run)"
+    },
+    "regulatedDataHeld": {
+      "value": true,
+      "declaredBy": "Outside counsel (fictional)",
+      "declaredOn": "2026-12-12",
+      "basis": "Holds PHI as a business associate of clinic customers (dry run)"
+    },
+    "aiInUse": {
+      "value": true,
+      "declaredBy": "CTO (fictional)",
+      "declaredOn": "2026-12-12",
+      "basis": "AI care-summary feature in beta; staff use AI assistants (Questionnaire B18-B19)"
+    },
+    "headcountBand": {
+      "value": "51-200",
+      "declaredBy": "CEO (fictional)",
+      "declaredOn": "2026-12-12",
+      "basis": "Questionnaire B2: 92 employees, 14 contractors"
+    }
+  },
+  "applicability": {
+    "exceptions": {
+      "ask": [
+        "dora-register"
+      ],
+      "skipped": [],
+      "undeclared": [
+        {
+          "battery": "dora-register",
+          "label": "DORA register of information",
+          "flag": "doraScope",
+          "source": "absent",
+          "declaredBy": "",
+          "declaredOn": "",
+          "basis": "",
+          "sentence": "DORA register of information — asked in full. Organisation profile: `doraScope` is not declared. Nobody has said whether this applies, which is not the same as saying it does not (CAC-AP-1 §2.2), so the battery is asked and nothing is inferred from the silence."
+        }
+      ]
+    },
+    "incident": {
+      "ask": [
+        "dora-windows",
+        "nydfs-notification"
+      ],
+      "skipped": [
+        {
+          "battery": "sec-item-105",
+          "label": "SEC Item 1.05 disclosure window",
+          "flag": "secItem105Scope",
+          "source": "profile",
+          "declaredBy": "Outside counsel (fictional)",
+          "declaredOn": "2026-12-12",
+          "basis": "No registered securities and no reporting obligation (dry run)",
+          "sentence": "SEC Item 1.05 disclosure window — not assessed. Organisation profile: `secItem105Scope: false`, declared 2026-12-12 by Outside counsel (fictional) — No registered securities and no reporting obligation (dry run)."
+        }
+      ],
+      "undeclared": [
+        {
+          "battery": "dora-windows",
+          "label": "DORA reporting windows",
+          "flag": "doraScope",
+          "source": "absent",
+          "declaredBy": "",
+          "declaredOn": "",
+          "basis": "",
+          "sentence": "DORA reporting windows — asked in full. Organisation profile: `doraScope` is not declared. Nobody has said whether this applies, which is not the same as saying it does not (CAC-AP-1 §2.2), so the battery is asked and nothing is inferred from the silence."
+        },
+        {
+          "battery": "nydfs-notification",
+          "label": "NYDFS Part 500 notification",
+          "flag": "nydfsScope",
+          "source": "absent",
+          "declaredBy": "",
+          "declaredOn": "",
+          "basis": "",
+          "sentence": "NYDFS Part 500 notification — asked in full. Organisation profile: `nydfsScope` is not declared. Nobody has said whether this applies, which is not the same as saying it does not (CAC-AP-1 §2.2), so the battery is asked and nothing is inferred from the silence."
+        }
+      ]
+    },
+    "metrics": {
+      "ask": [
+        "ot-coverage"
+      ],
+      "skipped": [],
+      "undeclared": [
+        {
+          "battery": "ot-coverage",
+          "label": "OT coverage",
+          "flag": "otPresent",
+          "source": "absent",
+          "declaredBy": "",
+          "declaredOn": "",
+          "basis": "",
+          "sentence": "OT coverage — asked in full. Organisation profile: `otPresent` is not declared. Nobody has said whether this applies, which is not the same as saying it does not (CAC-AP-1 §2.2), so the battery is asked and nothing is inferred from the silence."
+        }
+      ]
+    },
+    "posture": {
+      "ask": [
+        "ai-overlay"
+      ],
+      "skipped": [],
+      "undeclared": []
+    },
+    "risk": {
+      "ask": [
+        "ai-scenarios",
+        "ot-scenarios"
+      ],
+      "skipped": [],
+      "undeclared": [
+        {
+          "battery": "ot-scenarios",
+          "label": "OT scenarios",
+          "flag": "otPresent",
+          "source": "absent",
+          "declaredBy": "",
+          "declaredOn": "",
+          "basis": "",
+          "sentence": "OT scenarios — asked in full. Organisation profile: `otPresent` is not declared. Nobody has said whether this applies, which is not the same as saying it does not (CAC-AP-1 §2.2), so the battery is asked and nothing is inferred from the silence."
+        }
+      ]
+    },
+    "vendor": {
+      "ask": [
+        "ai-processing",
+        "dora-ict-provider",
+        "ot-connectivity",
+        "regulated-data"
+      ],
+      "skipped": [],
+      "undeclared": [
+        {
+          "battery": "dora-ict-provider",
+          "label": "DORA critical ICT provider",
+          "flag": "doraScope",
+          "source": "absent",
+          "declaredBy": "",
+          "declaredOn": "",
+          "basis": "",
+          "sentence": "DORA critical ICT provider — asked in full. Organisation profile: `doraScope` is not declared. Nobody has said whether this applies, which is not the same as saying it does not (CAC-AP-1 §2.2), so the battery is asked and nothing is inferred from the silence."
+        },
+        {
+          "battery": "ot-connectivity",
+          "label": "OT connectivity",
+          "flag": "otPresent",
+          "source": "absent",
+          "declaredBy": "",
+          "declaredOn": "",
+          "basis": "",
+          "sentence": "OT connectivity — asked in full. Organisation profile: `otPresent` is not declared. Nobody has said whether this applies, which is not the same as saying it does not (CAC-AP-1 §2.2), so the battery is asked and nothing is inferred from the silence."
+        }
+      ]
+    }
+  },
+  "revenue": {
+    "exact": 14200000.0,
+    "currency": "USD",
+    "fiscalYear": "FY2026",
+    "declaredBy": "CFO (fictional)",
+    "declaredOn": "2026-12-12",
+    "basis": "FY2026 management accounts, unaudited (dry run)"
+  },
+  "crownJewels": [
+    {
+      "system": "Production AWS account",
+      "enables": "every clinic's daily schedule and care-gap reports",
+      "atStake": "patient records for every clinic customer, held under their BAAs",
+      "declaredBy": "CEO (fictional)",
+      "declaredOn": "2026-12-12",
+      "basis": "Questionnaire B6 and B7",
+      "criticality": {
+        "value": "high",
+        "declaredBy": "CEO (fictional)",
+        "declaredOn": "2026-12-12",
+        "basis": "CEO, Questionnaire B6: a day down stops every clinic (dry run)"
+      },
+      "sensitivity": {
+        "value": "PHI held for customers",
+        "declaredBy": "CEO (fictional)",
+        "declaredOn": "2026-12-12",
+        "basis": "CTO interview, 2026-12-10 (dry run)"
+      },
+      "dependsOn": [
+        "Okta",
+        "GitHub"
+      ]
+    },
+    {
+      "system": "GitHub organization",
+      "enables": "every product release",
+      "atStake": "all source code and the deploy credentials for production",
+      "declaredBy": "CTO (fictional)",
+      "declaredOn": "2026-12-12",
+      "basis": "CTO interview question 2"
+    }
+  ],
+  "archetype": {
+    "id": "small",
+    "title": "Small organisation",
+    "meaning": "Under roughly USD 50m or 250 people. Security is usually somebody's second job, and the constraint is attention rather than budget.",
+    "evidenceDepth": "Audited artifact or signed commitment where a requirement must be SATISFIED; elsewhere, record the open question and its date rather than manufacturing assurance.",
+    "reviewCadence": "Annual, with a named trigger for out-of-cycle review.",
+    "roleSeparation": "One person may hold several roles — but the roles are still NAMED, and an approver may not approve their own exception.",
+    "metricsBreadth": "Three to five metrics that would change a decision. A catalogue nobody updates is worse than four numbers somebody defends.",
+    "thirdPartyCoverage": "Trace the arrangements that support a crown jewel. Record the rest as untraced rather than assessing them thinly.",
+    "aiGovernanceDepth": "Inventory everything; run the full battery on deployments that decide or act.",
+    "boardPackDensity": "Short pack. Escalations, decisions, and one figure per section.",
+    "watchFor": "Concentration. A small organisation's single provider is a bigger dependency than a large one's, and the register's criticality trace is the only place that shows.",
+    "basis": {
+      "fromRevenue": "small",
+      "fromHeadcount": null,
+      "rule": "the one size fact on record"
+    },
+    "appliesTo": "depth of assurance only",
+    "neverAffects": [
+      "applicability",
+      "materiality",
+      "any question set"
+    ]
+  }
+}
