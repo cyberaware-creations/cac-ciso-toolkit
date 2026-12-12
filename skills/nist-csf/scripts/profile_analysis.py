@@ -3567,6 +3567,9 @@ def applicability_for(payload: dict, overlay_cfg: dict, ai_signal: dict = None) 
             if battery == "ai-overlay" and applied:
                 conflicts.append({
                     "battery": battery, "flag": spec["flag"],
+                    # BL-296: which way round. A consumer words the conflict from this
+                    # rather than from a template written for a legal regime.
+                    "direction": "declared-not-in-use-applied",
                     "sentence": (
                         f"{spec['label']} — this Profile applies the "
                         f"{', '.join(ai_use_focus)} focus area"
@@ -3592,6 +3595,7 @@ def applicability_for(payload: dict, overlay_cfg: dict, ai_signal: dict = None) 
             if battery == "ai-overlay" and not applied:
                 conflicts.append({
                     "battery": battery, "flag": spec["flag"],
+                    "direction": "declared-in-use-not-applied",
                     "sentence": (
                         f"{spec['label']} — AI is declared in production use and this "
                         f"Profile applies no AI-use focus area"

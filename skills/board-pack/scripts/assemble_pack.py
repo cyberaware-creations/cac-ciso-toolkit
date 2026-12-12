@@ -1317,6 +1317,34 @@ def _incident_escalations(a):
 CONFLICT_KEYS = ("battery", "flag", "sentence")
 
 
+def conflict_headline(c: dict) -> str:
+    """One clause saying which way a conflict runs, for the provenance note and both renderers.
+
+    BL-296. There used to be one template, written for incident-materiality — "N records are
+    tracked against <regime> while the profile declares <flag> does not apply. The clocks were
+    computed anyway." A posture conflict has no regime and no clock: it is an assessment LENS
+    the profile and the Profile disagree about, and it runs in one of two directions. Fed a
+    posture conflict, the template swapped the battery in for the regime and stated the
+    disagreement backwards — it said the profile declared AI does not apply when the profile
+    had declared AI in use. A board told the opposite of the declaration it is meant to resolve
+    cannot resolve it.
+
+    So the wording follows what the producer says the conflict IS. A regime conflict keeps the
+    incident wording. A lens conflict is worded from the producer's `direction`. One with
+    neither is stated as a disagreement and nothing more, rather than guessed into a direction.
+    """
+    regime = c.get("regime")
+    battery, flag = c.get("battery") or "", c.get("flag") or ""
+    if regime:
+        return f"tracked against {regime} while the profile declares {regime} does not apply"
+    direction = c.get("direction")
+    if direction == "declared-in-use-not-applied":
+        return f"{flag} declared in use, overlay not applied ({battery})"
+    if direction == "declared-not-in-use-applied":
+        return f"{flag} declared not in use, overlay applied ({battery})"
+    return f"the profile and the {c.get('section') or 'section'} disagree about {battery}"
+
+
 def _incident_conflicts(a):
     """Applicability conflicts incident-materiality reported, per incident.
 
@@ -1851,16 +1879,17 @@ def headline_counts(manifest: dict, sections: list, skills_root: str) -> dict:
     # reader needs to act on it, and it is stated FIRST because it outranks the accounting
     # of which sections read a profile.
     if conflicts:
-        regimes = sorted({c.get("regime") or c["battery"] for c in conflicts})
-        flags = sorted({c["flag"] for c in conflicts})
+        for c in conflicts:
+            c["headline"] = conflict_headline(c)
+        clauses = sorted({c["headline"] for c in conflicts})
+        n = len(conflicts)
+        clocked = any(c.get("regime") for c in conflicts)
         unavailable.insert(0, (
-            "the applicability profile and this pack's own records DISAGREE about %s: %d "
-            "record%s %s tracked against %s while the profile declares %s does not apply. "
-            "The clocks were computed anyway and the sections below still describe them. "
-            "Resolve this in the profile or in the records before this pack is relied on."
-            % (", ".join(regimes), len(conflicts), "" if len(conflicts) == 1 else "s",
-               "is" if len(conflicts) == 1 else "are", ", ".join(regimes),
-               ", ".join(flags))))
+            "the applicability profile and this pack's own records DISAGREE (%d conflict%s): "
+            "%s. %sResolve this in the profile or in the records before this pack is relied on."
+            % (n, "" if n == 1 else "s", "; ".join(clauses),
+               "The clocks were computed anyway and the sections below still describe them. "
+               if clocked else "")))
     if context_tmp:
         try:
             os.unlink(context_tmp)
@@ -2696,6 +2725,17 @@ def _cmd_self_test(_args):
                    "— read from the producer, not counted from its gap list")
         else:
             ok(False, "the nist-csf example profile is missing; the adapter went untested")
+        # BL-296: a conflict is worded by what it is, in both posture directions.
+        eq([conflict_headline(c) for c in (
+                {"battery": "sec-1.05", "flag": "listedEntity", "regime": "sec-1.05"},
+                {"battery": "ai-overlay", "flag": "aiInUse",
+                 "direction": "declared-in-use-not-applied"},
+                {"battery": "ai-overlay", "flag": "aiInUse",
+                 "direction": "declared-not-in-use-applied"})],
+           ["tracked against sec-1.05 while the profile declares sec-1.05 does not apply",
+            "aiInUse declared in use, overlay not applied (ai-overlay)",
+            "aiInUse declared not in use, overlay applied (ai-overlay)"],
+           "conflicts are worded by direction, never by the incident template alone")
 
         # --- the figures each adapter draws --------------------------------------
         eq(sorted(k for k, v in PRODUCERS.items() if "figures" in v), sorted(SECTION_KEYS),
