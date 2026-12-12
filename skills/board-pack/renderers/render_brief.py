@@ -261,7 +261,7 @@ section { break-inside: avoid-page; }
 .id, .cites { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 9pt; }
 .cites { color: #4a5566; display: block; }
 .tag { font-size: 8.5pt; color: #4a5566; border: 1px solid #b8c0cc; padding: 0 4px; }
-.tiles { display: flex; gap: 12px; }
+.tiles { display: flex; flex-wrap: wrap; gap: 12px; }
 .tile { border: 1px solid #b8c0cc; padding: 8px 12px; min-width: 150px; }
 .tile .n { display: block; font-size: 18pt; font-weight: 600; }
 .tile .l { font-size: 9pt; color: #4a5566; }
@@ -270,9 +270,13 @@ table { border-collapse: collapse; width: 100%; font-size: 9.5pt; }
 th, td { text-align: left; border-bottom: 1px solid #d5dae1; padding: 4px 6px;
          vertical-align: top; }
 .counts td:first-child { width: 48px; font-weight: 600; text-align: right; }
-.phases { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.phases { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.phase { overflow-wrap: anywhere; }
 .phase ol { padding-left: 18px; margin: 0; }
 .phase li { margin-bottom: 6px; }
+@media screen and (max-width: 640px) {
+  .phases { grid-template-columns: minmax(0, 1fr); }
+}
 footer { margin-top: 18px; border-top: 1px solid #d5dae1; padding-top: 6px; color: #4a5566;
          font-size: 8.5pt; }
 """
