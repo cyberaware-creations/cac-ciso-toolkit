@@ -24,6 +24,15 @@ TWO DEFECTS, AND THEY ARE NOT THE SAME SHAPE.
   2. DOC DRIFT — the command exists and no shipped document names it. Possible everywhere, and
      it was nearly everywhere: `vendor-register` had 8 of 20 undocumented.
 
+  3. EXAMPLE DRIFT (BL-297) — the command exists and is documented, but the worked example
+     the docs give for it is refused by the engine's own parser. `vendor-register/SKILL.md`
+     showed `set-scale --levels low moderate high --by CISO`; the engine takes one comma list
+     and has no `--by`, so the first person to copy the example got "unrecognized arguments".
+     For every argparse engine, each literal invocation in a fenced block of its docs is fed to
+     `build_parser().parse_args()` — PARSED, never run, so nothing is written. Lines carrying a
+     placeholder (`<file>`, `...`, `$VAR`, `[--opt]`) are skipped, because they are templates
+     rather than commands. Docstring engines are not checked: they have no parser to ask.
+
 WHICH DOCUMENTS COUNT (BL-192 Q1, decided 2026-08-10). `SKILL.md` **and** the skill's
 `references/*.md`. The question this check answers is *can a reader of the shipped docs discover
 this command*, and a `references/` page is shipped documentation the `SKILL.md` points at.
@@ -39,8 +48,13 @@ Usage:  check-commands.py [repo-root]
         check-commands.py --self-test
 """
 import ast
+import contextlib
+import glob
+import importlib.util
+import io
 import os
 import re
+import shlex
 import sys
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
@@ -127,10 +141,76 @@ def docs_text(repo: str, skill: str) -> str:
     return "\n".join(parts)
 
 
+# A line is a template, not a command, when it carries any of these. Skipped rather than parsed,
+# because `<store.vnd>` is not a file name and `[--json]` is not an argument.
+_PLACEHOLDER = re.compile(r"<[^>]+>|\.\.\.|…|\$\(|\$\{|\$[A-Za-z_]|\[|\|")
+
+
+def doc_examples(repo: str, skill: str, script: str):
+    """(document, line, argv) for every literal `<script> <command> ...` in a fenced block."""
+    base = os.path.join(repo, "skills", skill)
+    docs = [os.path.join(base, "SKILL.md")]
+    docs += sorted(glob.glob(os.path.join(base, "references", "*.md")))
+    out = []
+    for path in docs:
+        if not os.path.isfile(path):
+            continue
+        text = open(path, encoding="utf-8").read()
+        for block in re.findall(r"```[a-z]*\n(.*?)```", text, re.S):
+            for line in re.sub(r"\\\n\s*", " ", block).split("\n"):
+                at = line.find(script + " ")
+                if at < 0 or line.lstrip().startswith("#"):
+                    continue
+                rest = line[at + len(script):].split(" #")[0]
+                if _PLACEHOLDER.search(rest):
+                    continue
+                try:
+                    argv = shlex.split(rest)
+                except ValueError:
+                    continue
+                if argv and not argv[0].startswith("-"):
+                    out.append((os.path.relpath(path, repo), line.strip(), argv))
+    return out
+
+
+def example_problems(repo: str, skill: str, script: str):
+    """(problems, examples parsed, had a parser). Each documented example, fed to the engine's
+    own parser. An engine with no `build_parser` has nothing to ask and is not counted."""
+    path = os.path.join(repo, "skills", skill, "scripts", script)
+    spec = importlib.util.spec_from_file_location("_cc_" + skill.replace("-", "_"), path)
+    mod = importlib.util.module_from_spec(spec)
+    sys.path.insert(0, os.path.dirname(path))
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            spec.loader.exec_module(mod)
+    except Exception as exc:  # an engine that will not import cannot be asked anything
+        return ["%s/%s: could not be imported to check its documented examples (%s)"
+                % (skill, script, exc)], 0, False
+    finally:
+        sys.path.remove(os.path.dirname(path))
+    build = getattr(mod, "build_parser", None)
+    if build is None:
+        return [], 0, False
+    problems, n = [], 0
+    for doc, line, argv in doc_examples(repo, skill, script):
+        n += 1
+        err = io.StringIO()
+        try:
+            with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+                build().parse_args(argv)
+        except SystemExit as exc:
+            if exc.code:
+                why = (err.getvalue().strip().splitlines() or ["refused"])[-1]
+                problems.append("%s: the documented example `%s` is refused by the engine: %s"
+                                % (doc, line[:120], why))
+    return problems, n, True
+
+
 def run(repo: str, engines=ENGINES):
     """Returns (problems, counts). Every engine is reported, green or not."""
     problems, rows = [], []
     total_cmds = 0
+    total_examples = argparse_read = 0
     for skill, script, help_from in engines:
         path = os.path.join(repo, "skills", skill, "scripts", script)
         if not os.path.isfile(path):
@@ -177,9 +257,20 @@ def run(repo: str, engines=ENGINES):
         rows.append((skill, script, len(cmds), help_from,
                      len(missing_help), len(missing_docs)))
 
+        # (c) EXAMPLES (BL-297). Argparse engines only: they have a parser to ask.
+        if help_from == "argparse":
+            ex_problems, n, had_parser = example_problems(repo, skill, script)
+            problems.extend(ex_problems)
+            total_examples += n
+            argparse_read += 1 if had_parser else 0
+
     if not rows and not problems:
         problems.append("no engines were read at all; the registry or the tree has moved.")
-    return problems, {"engines": len(rows), "commands": total_cmds}
+    if argparse_read and not total_examples:
+        problems.append("%d argparse engine(s) read and ZERO documented examples parsed. The "
+                        "example half of this check tested nothing." % argparse_read)
+    return problems, {"engines": len(rows), "commands": total_cmds,
+                      "examples": total_examples}
 
 
 def self_test() -> int:
@@ -279,6 +370,41 @@ def self_test() -> int:
     case("an empty registry fails — no engines read is not a clean run",
          run(_REPO, engines=())[0])
 
+    # BL-297: a documented example the engine's own parser refuses fails, naming the line —
+    # and a correct one passes, so the check is seen to discriminate.
+    def argparse_probe(example):
+        root = tempfile.mkdtemp()
+        d = os.path.join(root, "skills", "probe", "scripts")
+        os.makedirs(d)
+        open(os.path.join(d, "e.py"), "w", encoding="utf-8").write(
+            "import argparse\n"
+            "def build_parser():\n"
+            "    p = argparse.ArgumentParser(prog='e.py')\n"
+            "    sub = p.add_subparsers(dest='cmd', required=True)\n"
+            "    s = sub.add_parser('set-scale')\n"
+            "    s.add_argument('store')\n"
+            "    s.add_argument('--levels', required=True)\n"
+            "    return p\n")
+        open(os.path.join(root, "skills", "probe", "SKILL.md"), "w", encoding="utf-8").write(
+            "# probe\n`set-scale` sets it.\n\n```bash\npython3 scripts/e.py %s\n```\n"
+            % example)
+        return root
+
+    r = argparse_probe("set-scale a.vnd --levels low moderate high --by CISO")
+    p = probes(r, help_from="argparse")
+    case("a documented example the parser refuses fails, quoting the refusal",
+         len(p) == 1 and "refused by the engine" in p[0] and "--by" in p[0])
+    shutil.rmtree(r, ignore_errors=True)
+
+    r = argparse_probe("set-scale a.vnd --levels low,moderate,high")
+    case("...and the corrected example passes", not probes(r, help_from="argparse"))
+    shutil.rmtree(r, ignore_errors=True)
+
+    r = argparse_probe("set-scale <store.vnd> --levels low,moderate,high")
+    case("a template line with a placeholder is skipped, and zero examples parsed fails",
+         any("ZERO documented examples" in x for x in probes(r, help_from="argparse")))
+    shutil.rmtree(r, ignore_errors=True)
+
     for ok, label in results:
         print("  %-4s %s" % ("ok" if ok else "FAIL", label))
     bad = [r for r in results if not r[0]]
@@ -293,14 +419,15 @@ def main(argv) -> int:
     repo = argv[1] if len(argv) > 1 else _REPO
     problems, counts = run(repo)
     if problems:
-        print("ERROR: commands the docs do not name (CAC-CD-1):")
+        print("ERROR: commands and examples the docs get wrong (CAC-CD-1):")
         for p in problems:
             print("  " + p)
         print("       Every command an engine accepts is a command a reader must be able to "
               "find. Document it, or remove it.")
         return 1
     print("check-commands (CAC-CD-1): %d engine(s), %d command(s), each named in the help "
-          "surface and in a shipped document." % (counts["engines"], counts["commands"]))
+          "surface and in a shipped document; %d documented example(s) accepted by their "
+          "engine's parser." % (counts["engines"], counts["commands"], counts["examples"]))
     return 0
 
 

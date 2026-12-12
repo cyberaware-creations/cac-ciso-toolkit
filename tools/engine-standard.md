@@ -98,6 +98,7 @@ exactly what converged is how the convergence is checked rather than asserted.
 assigns: those are per-skill records requirements and each engine states its own.
 
 **Command inventories.** `tools/check-commands.py` (CAC-CD-1) owns whether every command an
-engine accepts is a command the docs name.
+engine accepts is a command the docs name — and, since BL-297, whether every literal worked
+example in an argparse engine's docs is accepted by that engine's own parser.
 
 **Store schemas.** Each skill owns its own, and `references/schema.md` documents it.
