@@ -25,8 +25,7 @@ codex plugin marketplace add cyberaware-creations/cac-ciso-toolkit
 Then open **Plugins → Personal** and install it. The CLI and the desktop app read the same catalogue.
 
 Nothing runs until you invoke a skill, and when one does run it runs locally against your own files
-— see [Design principles](#design-principles). The only requirement is a Python 3.9+ interpreter you
-already have; see [Requirements](#requirements).
+— see [Design principles](#design-principles). The only requirement is a Python 3.15+ interpreter; see [Requirements](#requirements).
 
 ## Skills
 
@@ -515,15 +514,17 @@ you can check that what ships is what was built.
 
 ## Requirements
 
-**Python 3.9 or newer. Standard library only — no dependencies, no install step.**
+**Python 3.15 or newer. Standard library only — no dependencies, no install step.**
 
-3.9 is the floor because it is what macOS ships at `/usr/bin/python3`, which makes the floor free to
-test on any Mac. Nothing here needs anything newer.
+The floor is the latest stable Python, and CI tests on exactly that version. Until 2026-12-13 the
+floor was 3.9, what macOS ships at `/usr/bin/python3`. The code has not changed and may still run
+there, but nothing older than 3.15 is tested any more, so on a Mac install a current Python
+rather than relying on the system one.
 
 That floor is enforced, not asserted:
 
 ```bash
-./skills/risk-register/evals/python-compat.sh            # compiles every shipped file on 3.9
+./skills/risk-register/evals/python-compat.sh            # compiles every shipped file on the floor
 PY=/usr/bin/python3 ./skills/risk-register/evals/board-safety.sh   # and runs the suite there
 ./skills/risk-register/evals/confirmation-age.sh         # age bands, the three outcomes, the board line
 ./skills/risk-register/evals/responsive.sh               # width + WCAG AA contrast, in a browser

@@ -1,7 +1,7 @@
 # CAC-GP-1 — the guard-proof standard
 
 **Applies to:** every skill in `cac-ciso-toolkit`
-**Implemented by:** `tools/prove-guards.sh`, run in CI on the 3.9 floor
+**Implemented by:** `tools/prove-guards.sh`, run in CI on the declared Python floor
 **In force since:** v0.41.3 — GP-1.7 added in v0.45.0, GP-1.8 and GP-1.9 in v0.56.0,
 GP-1.10 in v0.64.1, GP-1.11 in v0.67.0, the `create` mutation form in v0.69.0
 **Sibling standards:** [CAC-LE-1](eval-lint-standard.md), the eval-harness lint ·

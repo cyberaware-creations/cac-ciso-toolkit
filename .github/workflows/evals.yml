@@ -46,17 +46,19 @@ permissions:
 
 jobs:
   floor:
-    # Pinned to 3.9 deliberately. A green run on a newer interpreter proves nothing about
-    # the floor we publish — that is the entire lesson of v0.1.4/v0.1.5. Raise this only
-    # together with FLOOR_MINOR in python-compat.sh and the Requirements section of README.md.
-    name: Python floor (3.9)
+    # Pinned to the declared floor deliberately. A green run on a different interpreter proves
+    # nothing about the floor we publish — that is the entire lesson of v0.1.4/v0.1.5. Change
+    # this only together with FLOOR_MINOR in python-compat.sh and the Requirements section of
+    # README.md. Raised from 3.9 to 3.15 (the latest stable release) on Darren's decision of
+    # 2026-12-13; ubuntu-latest had also stopped shipping a 3.9 build.
+    name: Python floor (3.15)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
 
       - uses: actions/setup-python@v7
         with:
-          python-version: '3.9'
+          python-version: '3.15'
 
       - name: Every shipped .py compiles on the floor
         run: ./skills/risk-register/evals/python-compat.sh "$(command -v python3)"
@@ -538,7 +540,7 @@ jobs:
 
       # Needs no browser, so it belongs here rather than behind the `rendered` job's
       # Chrome/node gate. It builds its register with the real CLI and asserts through the
-      # renderers' own Context, so 3.9 is the interpreter that matters: this is the same
+      # renderers' own Context, so the floor is the interpreter that matters: this is the same
       # blind spot v0.1.4's 3.12-only construct lived in. The suite refuses to report
       # success over a partial run on its own — see its EXPECTED_CHECKS guard — rather
       # than relying on this job to notice, which is the lesson of the guard below.
@@ -610,7 +612,7 @@ jobs:
 
       - uses: actions/setup-python@v7
         with:
-          python-version: '3.9'
+          python-version: '3.15'
 
       - name: The guard's own self-test
         run: ./tools/check-versions.py --self-test
