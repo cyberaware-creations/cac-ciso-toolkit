@@ -16,6 +16,9 @@
 #      with no crosswalk lens gets the one-line "assess directly" statement.
 #   6. A section with no translation is omitted with "Not yet written", never placeholder prose.
 #   7. The example says it is fictional. A pack assembled without `mode` is refused.
+#   8. The manifest refuses a `mode` it does not know, a certification framework outside the
+#      list, and a certification target with no `source` (who committed it, to whom) — the
+#      refusal names the field, so it is the guard speaking and not a missing file.
 set -u
 
 PY="${PY:-$(command -v python3)}"
@@ -24,7 +27,7 @@ skill="$(cd "$here/.." && pwd)"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
-EXPECTED_CHECKS=18
+EXPECTED_CHECKS=21
 checks=0
 fails=0
 ok()  { checks=$((checks + 1)); printf '  ok    %s\n' "$1"; }
@@ -126,6 +129,30 @@ case "$T" in *"(fictional)"*) ok "the example says it is fictional" ;;
   *) bad "the example says it is fictional" "no fictional label" ;; esac
 variant nomode 'p.pop("brief")'
 eq "a pack assembled without mode is refused" "$(render nomode)" "1"
+
+# ---- 8. manifest refusals ---------------------------------------------------------------
+# A variant manifest is written beside the example (paths in it are relative), assembled, and
+# removed. The refusal must exit 1 AND name the field it refused on.
+mvariant() { "$PY" - "$X/brief.manifest.json" "$X/.variant-$1.manifest.json" "$2" <<'PYEOF'
+import json, sys
+m = json.load(open(sys.argv[1], encoding="utf-8"))
+exec(sys.argv[3])
+json.dump(m, open(sys.argv[2], "w", encoding="utf-8"))
+PYEOF
+}
+massemble() {
+  "$PY" "$A" assemble "$X/.variant-$1.manifest.json" --out "$work/m-$1.json" >/dev/null 2>"$work/m-$1.err"
+  rc=$?; rm -f "$X/.variant-$1.manifest.json"
+  if grep -q "$2" "$work/m-$1.err"; then echo "$rc named"; else echo "$rc unnamed"; fi
+}
+mvariant badmode 'm["mode"] = "quarterly"'
+eq "a mode the manifest does not know is refused, naming mode" "$(massemble badmode 'mode must be one of')" "1 named"
+mvariant badfw 'm["certifications"][0]["framework"] = "iso-27001-2013"'
+eq "an unknown certification framework is refused, naming the field" \
+   "$(massemble badfw 'certifications\[0\].framework must be one of')" "1 named"
+mvariant nosource 'm["certifications"][1].pop("source")'
+eq "a certification target with no source is refused, naming the field" \
+   "$(massemble nosource "certifications\[1\] has no 'source'")" "1 named"
 
 if [ "$checks" -ne "$EXPECTED_CHECKS" ]; then
   echo "short-report: ran $checks checks, expected $EXPECTED_CHECKS"; exit 1
