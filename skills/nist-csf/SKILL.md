@@ -256,6 +256,28 @@ python3 scripts/profile_analysis.py analyze acme.csfp --crosswalk iso-27001-2022
 python3 renderers/render_crosswalk.py --in analysis.json --out crosswalk.html
 ```
 
+**ISO 27001 Statement of Applicability draft.** `crosswalk soa` writes the skeleton an ISO 27001
+auditor reads first: one CSV row per Annex A control (93; the ISMS clauses 4 to 10 are not SoA
+rows), in catalogue order.
+
+```bash
+python3 scripts/profile_analysis.py crosswalk soa acme.csfp --lens iso-27001-2022 --out soa.csv
+```
+
+| Column | What it holds |
+|---|---|
+| `controlId`, `cacLabel` | The catalogue's ID and our paraphrase. No ISO text, ever |
+| `applicable`, `justification` | **Blank on every row.** A person decides them; `--applicable` and `--justification` are refused |
+| `evidenceStatus` | The lens's own band (`strong` · `moderate` · `weak` · `minimal`), `withheld` where the lens suppressed one, `not yet rated`, or `... assess directly` where CSF does not reach the control |
+| `csfSubcategories` | The CSF outcomes mapped to the control |
+| `intakeSources` | The intake records the rated outcomes were confirmed from |
+
+It is read-only, ISO 27001 only (no other lens has a SoA), and it refuses to write over an existing
+file, because a SoA draft is where someone records applicability decisions. Guarded by
+`evals/soa-draft.sh`. Tell the user what the summary says: the draft is derived from the CSF
+assessment and is not an audit, and the labels are paraphrases to read beside their own copy of
+the standard.
+
 | Lens | `--lens` | Mapping authority | Labels |
 |---|---|---|---|
 | ISO/IEC 27001:2022 | `iso-27001-2022` | `mixed-third-party` | ours |

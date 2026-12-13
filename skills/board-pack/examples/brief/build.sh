@@ -178,4 +178,8 @@ $RR set-text risks.rr "$R3" --title "MSP admin account without MFA" \
 $RR set-score risks.rr "$R3" --inherent 4 5 --residual 3 5 --owner "CTO (fictional)" --manager "Bayline IT Services (fictional MSP)" --why "IP restriction lowers likelihood only"
 
 rm -f gaps.csv
+# BL-300: the ISO 27001 Statement of Applicability draft from the same Profile. It refuses to
+# overwrite, so the old copy goes first; this file is generated, never hand-edited.
+rm -f soa-draft.csv
+$CSF crosswalk soa posture.csfp --lens iso-27001-2022 --out soa-draft.csv >/dev/null
 echo "rebuilt the fictional Fernbrook stores in $E"

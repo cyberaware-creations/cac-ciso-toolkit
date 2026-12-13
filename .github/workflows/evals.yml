@@ -92,6 +92,11 @@ jobs:
       - name: Crosswalk end-to-end, on the floor
         run: PY="$(command -v python3)" ./skills/nist-csf/evals/crosswalk-e2e.sh
 
+      # BL-300. The ISO 27001 SoA draft: catalogue ID and label only, applicability never
+      # inferred, never written over a started SoA.
+      - name: ISO 27001 Statement of Applicability draft, on the floor
+        run: PY="$(command -v python3)" ./skills/nist-csf/evals/soa-draft.sh
+
       - name: Board-safety suite, on the floor
         run: PY="$(command -v python3)" ./skills/risk-register/evals/board-safety.sh
 

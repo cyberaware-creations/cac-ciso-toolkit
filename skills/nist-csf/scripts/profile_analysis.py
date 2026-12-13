@@ -62,6 +62,9 @@ Mutations (each appends an append-only history event and rewrites the store):
   crosswalk         <store.csfp> --lens iso-27001-2022|cis-8.1|800-53-r5 [--json] [--out F]
                     Read-only projection of this Profile through a crosswalk lens. Derived,
                     never an audit or a certification.
+  crosswalk soa     <store.csfp> --lens iso-27001-2022 [--out soa.csv]
+                    Read-only ISO 27001 Statement of Applicability draft: one row per Annex A
+                    control; applicable and justification left blank for a person.
 
 Usage:
   python3 profile_analysis.py init --name "Acme Corp" --out acme.csfp --owner CISO
@@ -2834,7 +2837,8 @@ def _cmd_crosswalk(args):
     pos, opt = parse_flags(args)
     usage = ("usage: crosswalk list\n"
              "       crosswalk coverage <store.csfp> --lens iso-27001-2022 [--agg min|mean] [--json]\n"
-             "       crosswalk reverse  <store.csfp> --control 'A.8.9' [--lens iso-27001-2022]")
+             "       crosswalk reverse  <store.csfp> --control 'A.8.9' [--lens iso-27001-2022]\n"
+             "       crosswalk soa      <store.csfp> --lens iso-27001-2022 [--out soa.csv]")
     if not pos:
         raise ValueError(usage)
     sub = pos[0]
@@ -2906,6 +2910,9 @@ def _cmd_crosswalk(args):
         print(f"\n  {CROSSWALK_DISCLAIMER}")
         return 0
 
+    if sub == "soa":
+        return _crosswalk_soa(store, asmts, settings, cw, lens, opt)
+
     if sub == "reverse":
         control = _s(opt.get("control")) if isinstance(opt.get("control"), (str, list)) else None
         if not control:
@@ -2937,6 +2944,100 @@ def _cmd_crosswalk(args):
         return 0
 
     raise ValueError(usage)
+
+
+# BL-300. The Statement of Applicability draft. Only ISO/IEC 27001 has a SoA; the other lenses
+# have no such document, and a file named one for them would be an invented artifact.
+SOA_LENSES = ("iso-27001-2022",)
+SOA_HEADER = ("controlId", "cacLabel", "applicable", "justification",
+              "evidenceStatus", "csfSubcategories", "intakeSources")
+# The closed vocabulary of evidenceStatus. Nothing outside it is ever written, which is what
+# lets an eval prove that no wording but the catalogue's own ID and label reaches the file.
+SOA_STATUS_WITHHELD = "withheld"
+SOA_STATUS_UNRATED = "not yet rated"
+SOA_STATUS_OUTSIDE = "not reached by CSF: assess directly"
+SOA_STATUS_CATEGORY_ONLY = "CSF Category level only: assess directly"
+# The ISMS clauses (4 to 10) are requirements on the management system, not Annex A controls,
+# and an SoA lists Annex A controls. They stay in the coverage view, not here.
+SOA_EXCLUDED_GROUPINGS = ("CL",)
+
+
+def derive_soa_rows(assessments: list[dict], crosswalk: dict, settings: dict) -> list[list[str]]:
+    """One row per Annex A control, in catalogue order. Pure; writes nothing.
+
+    `applicable` and `justification` are always blank: whether a control applies, and why, is
+    the organisation's decision and its auditor's question, and a CSF rating cannot answer it.
+    The evidence status is the lens's own band (or its suppression), never a new figure.
+    """
+    cov = derive_crosswalk_coverage(assessments, crosswalk, settings, agg="min")
+    comp = crosswalk_completeness(crosswalk, assessments)
+    by_ctl = {c["controlId"]: c for c in cov["controls"]}
+    coarse = set(comp["controlsCategoryOnly"])
+    source = {a["subcategoryId"]: a.get("source") for a in in_scope(assessments)
+              if a.get("current") is not None}
+    rows = []
+    for ctl in crosswalk["catalog"].get("controls", []):
+        if ctl.get("groupingId") in SOA_EXCLUDED_GROUPINGS:
+            continue
+        cid = ctl["id"]
+        c = by_ctl.get(cid)
+        if c is None:
+            status = SOA_STATUS_CATEGORY_ONLY if cid in coarse else SOA_STATUS_OUTSIDE
+            subs = []
+        else:
+            subs = c["mappedSubcategories"]
+            if c["bandSuppressed"]:
+                status = SOA_STATUS_WITHHELD
+            elif c["score"] is None:
+                status = SOA_STATUS_UNRATED
+            else:
+                status = c["band"]
+        intake = sorted({source[s] for s in subs if source.get(s)}, key=_crosswalk_sort_key)
+        rows.append([cid, ctl.get("label") or "", "", "", status, ";".join(subs), ";".join(intake)])
+    return rows
+
+
+def _crosswalk_soa(store, asmts, settings, cw, lens, opt) -> int:
+    for field in ("applicable", "justification"):
+        if field in opt:
+            raise ValueError(
+                f"--{field} is refused. Whether an Annex A control applies, and why, is decided "
+                f"by the organisation and examined by its auditor; this draft leaves both columns "
+                f"blank for a person to fill in, and never infers them from a CSF rating.")
+    if lens not in SOA_LENSES:
+        raise ValueError(
+            f"a Statement of Applicability is an ISO/IEC 27001 artifact; the {lens} lens has none. "
+            f"Use `crosswalk coverage` for that lens instead.")
+    out = _s(opt.get("out")) if isinstance(opt.get("out"), (str, list)) else None
+    if out and os.path.exists(out):
+        raise ValueError(
+            f"{out} already exists and is not overwritten: a SoA draft is where a person records "
+            f"applicability decisions, and regenerating over one would erase them. Choose a new path.")
+    rows = derive_soa_rows(asmts, cw, settings)
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator="\n")
+    w.writerow(SOA_HEADER)
+    w.writerows(rows)
+    if out:
+        with open(out, "w", encoding="utf-8", newline="") as f:
+            f.write(buf.getvalue())
+    else:
+        sys.stdout.write(buf.getvalue())
+        return 0
+    counts: dict[str, int] = {}
+    for r in rows:
+        counts[r[4]] = counts.get(r[4], 0) + 1
+    banded = sum(v for k, v in counts.items() if k in dict(CROSSWALK_BANDS))
+    direct = counts.get(SOA_STATUS_OUTSIDE, 0) + counts.get(SOA_STATUS_CATEGORY_ONLY, 0)
+    print(f"Statement of Applicability draft: {len(rows)} Annex A controls -> {out}")
+    print(f"  {banded} carry a band derived from the CSF assessment · "
+          f"{counts.get(SOA_STATUS_WITHHELD, 0)} withheld as too thinly rated · "
+          f"{counts.get(SOA_STATUS_UNRATED, 0)} not yet rated · "
+          f"{direct} not reached by CSF, to assess directly against the standard")
+    print("  applicable and justification are blank on every row: a person decides them.")
+    print("  Labels are CAC paraphrases, not ISO/IEC text. Bring your own copy of the standard.")
+    print(f"\n  {CROSSWALK_DISCLAIMER}")
+    return 0
 
 
 def trunc_text(s: str, n: int) -> str:

@@ -404,6 +404,7 @@ prove only that the fixture still works.
 | `decisions-render.sh` | `exceptions-register` | a decision rendered as a raw Python dict repr instead of its text | render |
 | `decisions-render.sh` | `incident-materiality` | a decision rendered as a raw Python dict repr instead of its text | render |
 | `decisions-render.sh` | `metrics-register` | a decision rendered as a raw Python dict repr instead of its text | render |
+| `soa-draft.sh` | `nist-csf` | an ISO 27001 Statement of Applicability draft carrying wording beyond the catalogue's ID and label, inferring applicability, or overwriting a started SoA (BL-300) | no-normative-text · applicability-blank · no-overwrite |
 | `decisions-render.sh` | `nist-csf` | a decision rendered as a raw Python dict repr instead of its text | render |
 | `decisions-render.sh` | `risk-register` | a decision rendered as a raw Python dict repr instead of its text | render |
 | `dora-conditional.sh` | `incident-materiality` | a DORA window date disagreeing with the clock it is conditional on, and — the harder half — a date emitted when nothing anchors one, including as an empty string in an otherwise well-formed sentence | conditional-present · no-date-without-anchor |
