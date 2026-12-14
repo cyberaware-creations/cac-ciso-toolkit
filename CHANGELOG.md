@@ -21,6 +21,36 @@ Versions are `MAJOR.MINOR.PATCH`. `0.13.0`–`0.15.0` never existed; the version
 
 ---
 
+## v0.127.0 — 2026-12-14
+
+**ISO 27001 certification walkthrough (W1).** Darren, 2026-12-14: interviewing with or onboarding
+to a company that wants ISO certification, he needs to pivot and walk them through it. Every
+example is fictional (Fernbrook Health Data, Inc.).
+
+### Added
+- `profile_analysis.py crosswalk walkthrough <store> --lens iso-27001-2022 [--out walk.json]`,
+  taking the same register flags as `crosswalk clauses`. It places the 26 management clauses in
+  nine steps (scope and context through certification audit), carries the SoA draft's counts at
+  the SoA step, and lists what each step still needs gathered. Read-only. It derives nothing of
+  its own: clause evidence and record counts come from `crosswalk clauses`, SoA counts from
+  `crosswalk soa`. Only the ISO 27001 lens has one.
+- `skills/nist-csf/renderers/render_iso_walkthrough.py`: the page. Refuses (exit 1) a
+  walkthrough that does not place every management clause exactly once. No percentage, score,
+  or ready, met, compliant or certified wording. The as-of date is labeled UTC.
+- The step order and "still to gather" lines live in
+  `references/iso-27001-clause-records.json` (`steps`). They are CAC wording, drafted from the
+  standard's structure and not from a licensed copy read in this session; check them against
+  your copy.
+- `evals/iso-walkthrough.sh` (14 checks), enrolled as a guard at birth with three halves:
+  every-clause-once, one-set-of-numbers, no-readiness-claim. Guards 48 → 49, halves 98 → 101.
+  The page is measured by `responsive.sh` at every width and for AA contrast.
+
+### Fixed
+- `skills/nist-csf/SKILL.md`: a sentence about the SoA guard was cut in half by the v0.126.0
+  merge; restored.
+
+---
+
 ## v0.126.0 — 2026-12-13
 
 **Toolkit maturation weekend — an unrated outcome is no longer a gap, the short report, and an

@@ -229,6 +229,11 @@
       "forbids": "an ISO 27001 management-clause checklist carrying wording beyond the catalogue ID and label, reporting an unread register as empty, or overwriting a started checklist"
     },
     {
+      "path": "skills/nist-csf/evals/iso-walkthrough.sh",
+      "role": "guard",
+      "forbids": "an ISO 27001 certification walkthrough dropping a management clause, counting the SoA its own way, or claiming readiness with a percentage"
+    },
+    {
       "path": "skills/nist-csf/evals/soa-draft.sh",
       "role": "guard",
       "forbids": "an ISO 27001 SoA draft carrying wording beyond the catalogue ID and label, inferring applicability, or overwriting a started SoA (BL-300)"

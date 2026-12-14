@@ -276,6 +276,18 @@ sys.exit(0 if d.get("contextConflicts") else 1)' "$work/ctxpack.json" || {
   --out "$work/csf_xw.html" --offline) >/dev/null || {
     echo "responsive: FIXTURE FAILED — render_crosswalk errored"; exit 1; }
 
+# The ISO 27001 certification walkthrough. Four-column clause rows that stack below 760px, and
+# tile rows of counts, over the fictional Fernbrook stores the short report uses.
+FB="$BP/examples/brief"
+"$PY" "$CSF/scripts/profile_analysis.py" crosswalk walkthrough "$FB/posture.csfp" \
+  --lens iso-27001-2022 --risk "$FB/risks.rr" --policy "$FB/policies.pol" \
+  --exceptions "$FB/exceptions.exc" --vendor "$FB/vendors.vnd" --context "$FB/context.biz" \
+  --out "$work/walk.json" >/dev/null || {
+    echo "responsive: FIXTURE FAILED — crosswalk walkthrough errored"; exit 1; }
+(cd "$CSF/renderers" && "$PY" render_iso_walkthrough.py --in "$work/walk.json" \
+  --out "$work/csf_walk.html" --offline) >/dev/null || {
+    echo "responsive: FIXTURE FAILED — render_iso_walkthrough errored"; exit 1; }
+
 # business-context framing. A short page, which is exactly why it is here: the pages that
 # fail at 320px are the ones nobody expected to. It carries a blockquote of board-room
 # prose and a revenue figure that must not wrap into nonsense.
@@ -469,7 +481,7 @@ pages=("$work/render_board.html" "$work/render_dashboard.html" "$work/render_rep
        "$work/xr_board.html" "$work/xr_inv.html"
        "$work/im_board.html" "$work/im_ws.html"
        "$work/bp_pack.html" "$work/bp_conflict.html" "$work/bp_brief.html"
-       "$work/csf_xw.html" "$work/bc_framing.html"
+       "$work/csf_xw.html" "$work/csf_walk.html" "$work/bc_framing.html"
        "$work/vr_board.html" "$work/vr_ops.html"
        "$work/ar_board.html" "$work/ar_ops.html"
        "$work/pr_req.html"
@@ -494,7 +506,7 @@ covered=(
   "risk-register/render_board"          "risk-register/render_dashboard"
   "risk-register/render_report"
   "nist-csf/render_executive"           "nist-csf/render_operational"
-  "nist-csf/render_crosswalk"
+  "nist-csf/render_crosswalk"           "nist-csf/render_iso_walkthrough"
   "metrics-register/render_executive"   "metrics-register/render_operational"
   "exceptions-register/render_board"    "exceptions-register/render_inventory"
   "incident-materiality/render_board"   "incident-materiality/render_worksheet"

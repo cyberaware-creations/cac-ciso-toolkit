@@ -101,6 +101,11 @@ jobs:
       - name: ISO 27001 management clauses, on the floor
         run: PY="$(command -v python3)" ./skills/nist-csf/evals/iso-clauses.sh
 
+      # The ISO 27001 certification walkthrough: every clause once, the SoA draft's own counts,
+      # and no readiness claim.
+      - name: ISO 27001 certification walkthrough, on the floor
+        run: PY="$(command -v python3)" ./skills/nist-csf/evals/iso-walkthrough.sh
+
       # CAC-TZ-1 (BL-298, decided 2026-12-14): every engine's default "today" is the UTC date.
       # The TZ is picked at run time so local and UTC dates differ, whatever hour this runs.
       - name: Every engine defaults to the UTC date, on the floor
