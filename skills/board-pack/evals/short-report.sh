@@ -9,7 +9,11 @@
 #   2. Every capped list holds its cap AND says how many it left out — decisions (3), risks
 #      above appetite (5), escalations (6) — exercised by overfilling a copy of the pack.
 #   3. A plan item that cites nothing, or cites an ID the pack does not hold, is REFUSED:
-#      exit 1, and no report is written. So is a fifth item in one phase.
+#      exit 1, and no report is written. So is one with no owner or no effort in person-days.
+#   3b. The plan is sized by CAPACITY, not by item count (Darren, 2026-12-14). A phase may hold
+#      any number of items; an owner planned beyond the person-days declared for that phase is
+#      FLAGGED on the page with both numbers, not refused; and a phase with no declared capacity
+#      says it cannot be checked.
 #   4. An unrated outcome is never counted as a gap (BL-295): 12 short of target, 92 not yet
 #      assessed shown on their own, and 104 nowhere.
 #   5. The certification section prints no percentage and never says "compliant"; a target
@@ -27,7 +31,7 @@ skill="$(cd "$here/.." && pwd)"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
-EXPECTED_CHECKS=21
+EXPECTED_CHECKS=25
 checks=0
 fails=0
 ok()  { checks=$((checks + 1)); printf '  ok    %s\n' "$1"; }
@@ -89,8 +93,28 @@ eq "a plan item that cites nothing is refused (exit 1)" "$(render uncited)" "1"
 eq "...and no report is written" "$([ -e "$work/uncited.html" ] && echo written || echo none)" "none"
 variant phantom 'p["brief"]["plan"]["items"][1]["cites"] = ["R-999"]'
 eq "a plan item citing an ID the pack does not hold is refused" "$(render phantom)" "1"
-variant crowded 'p["brief"]["plan"]["items"] += [dict(p["brief"]["plan"]["items"][0]) for _ in range(2)]'
-eq "a fifth item in one phase is refused" "$(render crowded)" "1"
+variant noowner 'p["brief"]["plan"]["items"][0].pop("owner")'
+eq "a plan item with no owner is refused" "$(render noowner)" "1"
+variant noeffort 'p["brief"]["plan"]["items"][0]["effortDays"] = 0'
+eq "a plan item with no effort in person-days is refused" "$(render noeffort)" "1"
+
+# ---- 3b. capacity, not count -------------------------------------------------------------
+variant crowded 'p["brief"]["plan"]["items"] += [dict(p["brief"]["plan"]["items"][0]) for _ in range(3)]'
+eq "a phase with more than four items renders (no fixed count)" "$(render crowded)" "0"
+variant over '
+items = p["brief"]["plan"]["items"]
+items += [dict(items[0], owner="Fractional CISO (fictional)", effortDays=20)]
+p["brief"]["plan"]["capacity"]["30"]["Fractional CISO (fictional)"] = 5'
+render over >/dev/null
+case "$(text over)" in
+  *"Over capacity: Fractional CISO (fictional) has "*" person-days planned and 5 available"*)
+    ok "an owner planned beyond the phase's capacity is flagged with both numbers" ;;
+  *) bad "an owner planned beyond the phase's capacity is flagged with both numbers" "no over-capacity line" ;;
+esac
+variant nocap 'p["brief"]["plan"].pop("capacity")'
+render nocap >/dev/null
+eq "a phase with no declared capacity says it cannot be checked (all three)" \
+   "$(grep -o 'No capacity declared for this phase' "$work/nocap.html" | wc -l | tr -d ' ')" "3"
 
 # ---- 4. unrated is not a gap -----------------------------------------------------------
 case "$T" in

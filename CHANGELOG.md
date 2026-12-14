@@ -50,8 +50,10 @@ fixture in this release is fictional (Fernbrook Health Data, Inc.).
 - **BL-294 — the short report.** `board-pack/renderers/render_short_report.py` renders a 3-page
   "Security diagnostic" or "First 90 days" from the same assembled `pack.json`, set by the
   manifest's `mode`. Seven fixed, capped sections; a capped list says how many it left out; an
-  untranslated section says "Not yet written". A `plan.json` sidecar holds the 30/60/90 plan, and
-  an item that cites nothing the pack holds is refused. Optional `certifications` targets show the
+  untranslated section says "Not yet written". A `plan.json` sidecar holds the 30/60/90 plan:
+  an item that cites nothing the pack holds, or has no owner or effort in person-days, is refused,
+  and each phase is checked against the person-days its owners have, with any overrun flagged on
+  the page (sized by capacity, not by a count of items; Darren, 2026-12-14). Optional `certifications` targets show the
   ISO 27001 crosswalk lens's own counts and disclaimer, never a percentage and never "compliant";
   frameworks with no lens say "assess directly". Example in `board-pack/examples/brief/`.
 - **BL-300 — ISO 27001 Statement of Applicability draft.** `profile_analysis.py crosswalk soa`
@@ -82,15 +84,26 @@ the local date.
 
 - The short-report renderer is `render_short_report.py` (was `render_brief.py`), so it no longer
   reads like `assemble_pack.py compose-brief`.
+- **ISO 27001 management clauses in the workflow** (Darren, 2026-12-14). New read-only
+  `profile_analysis.py crosswalk clauses`: one row per ISMS clause 4 to 10 (26) with the lens's
+  evidence status, the mapped CSF outcomes and intake sources, and `toolkitRecords`: the count of
+  records each relevant register holds, "not checked" for a register not given, or "no toolkit
+  record: evidence directly". Never "met". The clause-to-register mapping is CAC's own judgment,
+  in `nist-csf/references/iso-27001-clause-records.json`. New guard `nist-csf/evals/iso-clauses.sh`
+  (15 checks, 3 halves). Fernbrook output in `board-pack/examples/brief/iso-clauses.csv`.
+- The 30/60/90 plan is sized by capacity, not by a count of items (Darren, 2026-12-14): each item
+  names an owner and an effort in person-days, `capacity` gives each owner's person-days per phase,
+  and an overrun is flagged on the page with both numbers. The fixed four-per-phase limit is gone.
 - `crosswalk soa` adds a `basis` column carrying the not-an-audit disclaimer on every row, so it
   travels with any copy of the file; without `--out`, the summary and disclaimer go to stderr.
 
 ### Ratchets
 
 New guards `board-pack/evals/unassessed-not-a-gap.sh` (3 halves), `board-pack/evals/short-report.sh`
-(2 halves, 21 checks) and `nist-csf/evals/soa-draft.sh` (3 halves, 18 checks), each enrolled under
-CAC-GP-1 and proved by mutation. `EXPECTED_GUARDS` 44 → 47, `EXPECTED_HALVES` 86 → 94,
-`EXPECTED_PROVED` 126 → 139.
+(3 halves, 25 checks) and `nist-csf/evals/soa-draft.sh` (3 halves, 18 checks), each enrolled under
+CAC-GP-1 and proved by mutation, and `nist-csf/evals/iso-clauses.sh` (3 halves, 15 checks).
+`EXPECTED_GUARDS` 44 → 48, `EXPECTED_HALVES` 86 → 98,
+`EXPECTED_PROVED` 126 → 144.
 
 ## v0.125.0 — 2026-08-12
 

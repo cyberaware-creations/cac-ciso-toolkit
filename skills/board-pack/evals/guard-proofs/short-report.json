@@ -1,6 +1,6 @@
 {
   "guard": "skills/board-pack/evals/short-report.sh",
-  "forbids": "a short-report plan item that cites nothing the pack holds, and a capped list that overflows its cap without saying so",
+  "forbids": "a short-report plan item that cites nothing the pack holds, a capped list that overflows its cap without saying so, and a plan phase whose owners are planned beyond their declared capacity without the page saying so",
   "note": "Enrolled at birth (BL-294). The short report's whole claim is that it is short and that every plan item points at a record; both halves are mutated in the renderer, never in the fixture, because the fixture is what the guard protects.",
   "mutations": [
     {
@@ -22,6 +22,16 @@
       "file": "skills/board-pack/renderers/render_short_report.py",
       "find": "CAP_ESCALATIONS = 6\n",
       "replace": "CAP_ESCALATIONS = 60\n"
+    },
+    {
+      "half": "capacity",
+      "why": "the over-capacity check stops firing, so a phase planned at four times what its owner has reads as achievable.",
+      "defeats": [
+        "an owner planned beyond the phase's capacity is flagged with both numbers"
+      ],
+      "file": "skills/board-pack/renderers/render_short_report.py",
+      "find": "        elif load[owner] > have:\n",
+      "replace": "        elif False:\n"
     }
   ]
 }

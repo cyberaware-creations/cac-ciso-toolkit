@@ -17,7 +17,8 @@ The rules, each enforced here and pinned by evals/short-report.sh:
 
   * Fixed sections, each capped: in brief · decisions needed (3) · top risks above appetite
     (5, translated text only) · where the program stands · escalations from vendor, AI and
-    exceptions (6) · certification path (2 targets) · 30/60/90 plan (4 per phase).
+    exceptions (6) · certification path (2 targets) · 30/60/90 plan (sized by owners'
+    capacity in person-days, not by a count of items).
   * A capped list says how many it left out, and where they are. Nothing is dropped silently.
   * No placeholder prose. A section with no translation is omitted with a one-line
     "not yet written" note — the report is short, so the gap shows plainly.
@@ -42,7 +43,6 @@ CAP_DECISIONS = 3
 CAP_RISKS = 5
 CAP_ESCALATIONS = 6
 CAP_CERTS = 2
-CAP_PLAN_PER_PHASE = 4
 PHASES = ("30", "60", "90")
 ESCALATING_SECTIONS = ("vendor", "ai", "exceptions")
 
@@ -79,7 +79,16 @@ def check_plan(plan, citable: set) -> list:
     items = plan.get("items") if isinstance(plan, dict) else None
     if not isinstance(items, list):
         raise Refusal("the plan sidecar must be an object with an 'items' list")
-    out, per_phase = [], {p: 0 for p in PHASES}
+    capacity = plan.get("capacity")
+    if capacity is not None and not isinstance(capacity, dict):
+        raise Refusal("the plan's capacity must be an object: {phase: {owner: person-days}}")
+    for ph, owners in (capacity or {}).items():
+        if ph not in PHASES or not isinstance(owners, dict) or not all(
+                isinstance(v, (int, float)) and not isinstance(v, bool) and v >= 0
+                for v in owners.values()):
+            raise Refusal(f"capacity for phase {ph!r} must map each owner to person-days (a number "
+                          f"of 0 or more), under phase 30, 60 or 90")
+    out = []
     for i, item in enumerate(items):
         if not isinstance(item, dict):
             raise Refusal(f"plan item {i + 1} is not an object")
@@ -99,13 +108,54 @@ def check_plan(plan, citable: set) -> list:
             raise Refusal(f"plan item {i + 1} ({action[:60]!r}) cites {', '.join(map(str, unknown))}, "
                           f"which this pack does not hold. Cite a record the pack carries, or "
                           f"add the record to its register first.")
-        per_phase[phase] += 1
-        if per_phase[phase] > CAP_PLAN_PER_PHASE:
-            raise Refusal(f"the {phase}-day phase has more than {CAP_PLAN_PER_PHASE} items. The "
-                          f"short report holds four per phase; move the rest to the full pack "
-                          f"or a later phase.")
-        out.append({"phase": phase, "action": action, "cites": list(cites)})
+        # Sized by capacity, not by count (Darren, 2026-12-14): what matters is whether the work
+        # fits the people who have to do it. So every item names who does it and how long it
+        # takes; an item nobody owns or sized cannot be checked against anything.
+        owner = str(item.get("owner") or "").strip()
+        if not owner:
+            raise Refusal(f"plan item {i + 1} ({action[:60]!r}) has no owner. Name who does it, "
+                          f"so the plan can be checked against their capacity.")
+        effort = item.get("effortDays")
+        if isinstance(effort, bool) or not isinstance(effort, (int, float)) or effort <= 0:
+            raise Refusal(f"plan item {i + 1} ({action[:60]!r}) has no effort. Give effortDays, "
+                          f"the person-days it takes, as a number above 0.")
+        out.append({"phase": phase, "action": action, "cites": list(cites),
+                    "owner": owner, "effortDays": effort})
     return out
+
+
+def plan_capacity(plan) -> dict:
+    return (plan or {}).get("capacity") or {} if isinstance(plan, dict) else {}
+
+
+def _days(n) -> str:
+    return f"{n:g} person-day{'' if n == 1 else 's'}"
+
+
+def phase_load(items: list, phase: str, capacity: dict) -> str:
+    """Planned person-days against declared capacity for one phase. Flags, never refuses: a plan
+    that does not fit is a fact the reader needs, and only a person can decide what gives."""
+    load: dict = {}
+    for i in items:
+        if i["phase"] == phase:
+            load[i["owner"]] = load.get(i["owner"], 0) + i["effortDays"]
+    cap = capacity.get(phase)
+    if cap is None:
+        return ('<p class="cap nw">No capacity declared for this phase, so it can\'t be checked '
+                'against what\'s available.</p>') if load else ""
+    lines = []
+    for owner in sorted(load):
+        have = cap.get(owner)
+        if have is None:
+            lines.append(f'<li class="over">No capacity declared for {esc(owner)}: '
+                         f'{_days(load[owner])} planned.</li>')
+        elif load[owner] > have:
+            lines.append(f'<li class="over">Over capacity: {esc(owner)} has '
+                         f'{load[owner]:g} person-days planned and {have:g} available.</li>')
+        else:
+            lines.append(f'<li>{esc(owner)}: {load[owner]:g} of {_days(have)}.</li>')
+    return f'<ul class="cap">{"".join(lines)}</ul>' if lines else ""
+
 
 
 # --- Sections -------------------------------------------------------------------------------
@@ -229,19 +279,24 @@ def sec_certifications(pack: dict) -> str:
     return f'<section><h2>Certification path</h2>{blocks}</section>'
 
 
-def sec_plan(items: list) -> str:
+def sec_plan(items: list, capacity: dict | None = None) -> str:
+    capacity = capacity or {}
     if not items:
         return ('<section><h2>30 / 60 / 90</h2><p class="nw">Not yet written: no plan '
                 'sidecar was supplied.</p></section>')
     cols = ""
     for ph in PHASES:
-        lis = "".join(f'<li>{esc(i["action"])} <span class="cites">'
+        lis = "".join(f'<li>{esc(i["action"])} <span class="who">{esc(i["owner"])} · '
+                      f'{_days(i["effortDays"])}</span> <span class="cites">'
                       f'{esc(" · ".join(i["cites"]))}</span></li>'
                       for i in items if i["phase"] == ph)
         cols += (f'<div class="phase"><h3>{ph} days</h3>'
-                 f'{"<ol>" + lis + "</ol>" if lis else "<p class=nw>Nothing planned.</p>"}</div>')
+                 f'{"<ol>" + lis + "</ol>" if lis else "<p class=nw>Nothing planned.</p>"}'
+                 f'{phase_load(items, ph, capacity)}</div>')
     return (f'<section><h2>30 / 60 / 90</h2><div class="phases">{cols}</div>'
-            f'<p class="src">Each item cites the records it acts on.</p></section>')
+            f'<p class="src">Each item cites the records it acts on, and names who does it and '
+            f'how long it takes. Each phase is checked against the person-days its owners have.'
+            f'</p></section>')
 
 
 CSS = """
@@ -274,6 +329,10 @@ th, td { text-align: left; border-bottom: 1px solid #d5dae1; padding: 4px 6px;
 .phase { overflow-wrap: anywhere; }
 .phase ol { padding-left: 18px; margin: 0; }
 .phase li { margin-bottom: 6px; }
+.who { color: #4a5566; font-size: 9pt; white-space: nowrap; }
+.cap { list-style: none; padding: 6px 0 0; margin: 6px 0 0; border-top: 1px solid #d5dbe3; font-size: 9pt; }
+.cap li { margin-bottom: 2px; }
+.cap .over { color: #9b1c1c; font-weight: 600; }
 @media screen and (max-width: 640px) {
   .phases { grid-template-columns: minmax(0, 1fr); }
 }
@@ -303,7 +362,7 @@ def render(pack: dict) -> str:
         f'<p>{esc(pack.get("client"))} · {esc(pack.get("period"))}</p>'
         f'<p>As at {esc(pack.get("asOf"))}</p></header>'
         + sec_in_brief(pack) + sec_decisions(pack) + sec_risks(pack) + sec_standing(pack)
-        + sec_escalations(pack) + sec_certifications(pack) + sec_plan(items)
+        + sec_escalations(pack) + sec_certifications(pack) + sec_plan(items, plan_capacity(brief.get("plan")))
         + f'<footer>{esc(foot)}</footer></body></html>')
 
 

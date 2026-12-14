@@ -1,0 +1,40 @@
+{
+  "_comment": "CAC-authored judgment, not ISO's and not NIST's: which toolkit register would hold a record bearing on each ISO/IEC 27001:2022 management clause (4 to 10). A clause with no register has no toolkit record and must be evidenced directly. Used by `profile_analysis.py crosswalk clauses`, which reports COUNTS of records in the registers it is given and never says a clause is met. Labels and clause wording live in the catalogue and the standard, not here. Drafted 2026-12-14 for Darren's review.",
+  "version": 1,
+  "registers": {
+    "business-context":    {"flag": "context",    "keys": ["context"],                    "noun": "recorded facts"},
+    "vendor-register":     {"flag": "vendor",     "keys": ["arrangements"],               "noun": "arrangements"},
+    "policy-register":     {"flag": "policy",     "keys": ["policies"],                   "noun": "policies"},
+    "risk-register":       {"flag": "risk",       "keys": ["risks"],                      "noun": "risks"},
+    "exceptions-register": {"flag": "exceptions", "keys": ["exceptions", "acceptances"],  "noun": "exceptions and acceptances"},
+    "metrics-register":    {"flag": "metrics",    "keys": ["metrics"],                    "noun": "metrics"}
+  },
+  "clauses": {
+    "Clause 4.1":   ["business-context"],
+    "Clause 4.2":   ["business-context", "vendor-register"],
+    "Clause 4.3":   [],
+    "Clause 4.4":   [],
+    "Clause 5.1":   ["business-context"],
+    "Clause 5.2":   ["policy-register"],
+    "Clause 5.3":   [],
+    "Clause 6.1":   ["risk-register"],
+    "Clause 6.1.1": ["risk-register"],
+    "Clause 6.1.2": ["risk-register"],
+    "Clause 6.1.3": ["risk-register", "exceptions-register"],
+    "Clause 6.2":   ["metrics-register"],
+    "Clause 6.3":   [],
+    "Clause 7.1":   [],
+    "Clause 7.2":   [],
+    "Clause 7.3":   [],
+    "Clause 7.4":   [],
+    "Clause 7.5":   ["policy-register"],
+    "Clause 8.1":   ["vendor-register"],
+    "Clause 8.2":   ["risk-register"],
+    "Clause 8.3":   ["risk-register", "exceptions-register"],
+    "Clause 9.1":   ["metrics-register"],
+    "Clause 9.2":   [],
+    "Clause 9.3":   [],
+    "Clause 10.1":  [],
+    "Clause 10.2":  []
+  }
+}

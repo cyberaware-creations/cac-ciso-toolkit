@@ -573,7 +573,9 @@ python3 renderers/render_short_report.py --in pack.json --html short-report.html
 
 It reads the same `pack.json`, so nothing is recomputed. Seven fixed, capped sections, 3 to 5
 printed pages; a capped list says what it left out; an untranslated section says "Not yet
-written". **Every 30/60/90 plan item must cite a record the pack holds or the report is refused.**
+written". **Every 30/60/90 plan item must cite a record the pack holds, and name an owner and
+an effort in person-days, or the report is refused.** The plan is sized by each owner's declared
+capacity per phase, not by a count of items: over-capacity is flagged on the page, never refused.
 The certification section shows the crosswalk lens's own counts and disclaimer, never a
 percentage or "compliant". See `references/short-report.md`; the fictional worked example is in
 `examples/brief/`.

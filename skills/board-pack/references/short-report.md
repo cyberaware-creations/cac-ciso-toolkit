@@ -35,7 +35,7 @@ carries no `brief` block.
 | Where the program stands | — | posture headlines: assessed, short of target among assessed, and **not yet assessed shown separately** |
 | Escalations from third parties, AI and exceptions | 6 | the producers' own escalations, worded as they wrote them |
 | Certification path | 2 targets | see below |
-| 30 / 60 / 90 | 4 per phase | `plan.json` |
+| 30 / 60 / 90 | sized by capacity, not count | `plan.json` |
 
 A capped list says how many it left out and where they are. A section with no translation is
 omitted with a one-line "Not yet written" note — never placeholder prose.
@@ -43,16 +43,29 @@ omitted with a one-line "Not yet written" note — never placeholder prose.
 ## `plan.json`
 
 ```json
-{"planVersion": 1,
+{"planVersion": 2,
+ "capacity": {"30": {"CTO": 6, "Fractional CISO": 8}},
  "items": [{"phase": "30", "action": "Restore the patient data store once, end to end.",
-            "cites": ["R-010", "PR.DS-11", "A.8.13"]}]}
+            "cites": ["R-010", "PR.DS-11", "A.8.13"],
+            "owner": "CTO", "effortDays": 4}]}
 ```
 
 **Every item must cite something the pack holds**, or the renderer refuses the whole report
 (exit 1, nothing written). Citable identifiers are read from the producers: risk IDs, exception,
 arrangement and deployment IDs, the subjects of escalations, CSF Subcategories that are **rated**
 below Target (an unrated outcome is not a finding), and the control IDs of any certification
-lens. A fifth item in one phase is refused too: move it to a later phase or to the full pack.
+lens.
+
+**Every item names an `owner` and an `effortDays`** (person-days, above 0), or the report is
+refused: an item nobody owns or sized cannot be checked against anything.
+
+**The plan is sized by capacity, not by a count of items** (Darren, 2026-12-14). `capacity`
+gives, for each phase, the person-days each owner has. Under each phase the report shows every
+owner's planned days against what they have. An owner planned beyond capacity, or with no
+capacity declared, is **flagged in red with both numbers, never refused**: a plan that does not
+fit is something the reader needs to see, and only a person can decide what gives. A phase with
+no `capacity` at all says it can't be checked against what's available. There is no limit on
+the number of items, so a long plan makes a longer report.
 
 ## Certification path
 

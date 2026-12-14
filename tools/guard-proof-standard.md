@@ -399,11 +399,12 @@ prove only that the fixture still works.
 | `no-priority-score.sh` | `attention-surface` | a computed priority ordering the escalations | static · behavioural |
 | `outcome-framing.sh` | `board-pack` | a board sentence with no consequence; a decisions entry that decides nothing | consequence-floor · decision-hard-rule |
 | `unassessed-not-a-gap.sh` | `board-pack` | an outcome nobody has rated counted as a gap: exported as rating 0, imported as a risk, or headlined in the pack (BL-295) | export · import · pack |
-| `short-report.sh` | `board-pack` | a short-report plan item citing nothing the pack holds; a capped list that overflows without saying so (BL-294) | plan-cites · caps |
+| `short-report.sh` | `board-pack` | a short-report plan item citing nothing the pack holds; a capped list that overflows without saying so; a phase planned beyond its owners' capacity without saying so (BL-294) | plan-cites · caps · capacity |
 | `decisions-render.sh` | `ai-register` | a decision rendered as a raw Python dict repr instead of its text | render |
 | `decisions-render.sh` | `exceptions-register` | a decision rendered as a raw Python dict repr instead of its text | render |
 | `decisions-render.sh` | `incident-materiality` | a decision rendered as a raw Python dict repr instead of its text | render |
 | `decisions-render.sh` | `metrics-register` | a decision rendered as a raw Python dict repr instead of its text | render |
+| `iso-clauses.sh` | `nist-csf` | an ISO 27001 management-clause checklist carrying wording beyond the catalogue's ID and label, reporting a register it never read as empty, or overwriting a started checklist | no-normative-text · not-checked-is-not-none · no-overwrite |
 | `soa-draft.sh` | `nist-csf` | an ISO 27001 Statement of Applicability draft carrying wording beyond the catalogue's ID and label, inferring applicability, or overwriting a started SoA (BL-300) | no-normative-text · applicability-blank · no-overwrite |
 | `decisions-render.sh` | `nist-csf` | a decision rendered as a raw Python dict repr instead of its text | render |
 | `decisions-render.sh` | `risk-register` | a decision rendered as a raw Python dict repr instead of its text | render |

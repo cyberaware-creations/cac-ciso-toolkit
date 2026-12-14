@@ -1,14 +1,102 @@
 {
-  "_comment": "FICTIONAL. The 30/60/90 plan for the Fernbrook Health Data (fictional) short report. Every item cites a record the pack carries; the renderer refuses an item that cites nothing or cites an ID the pack does not hold.",
-  "planVersion": 1,
+  "_comment": "FICTIONAL. The 30/60/90 plan for the Fernbrook Health Data (fictional) short report. Every item cites a record the pack carries, names an owner and an effort in person-days; capacity is the person-days each owner has in each phase. The renderer refuses an item that cites nothing, cites an ID the pack does not hold, or has no owner or effort, and flags any owner planned beyond capacity.",
+  "planVersion": 2,
+  "capacity": {
+    "30": {
+      "Fractional CISO (fictional)": 8,
+      "CTO (fictional)": 6,
+      "Bayline IT Services (fictional MSP)": 4,
+      "CEO (fictional)": 1
+    },
+    "60": {
+      "Fractional CISO (fictional)": 10,
+      "CTO (fictional)": 6,
+      "Bayline IT Services (fictional MSP)": 4
+    },
+    "90": {
+      "Fractional CISO (fictional)": 15,
+      "CTO (fictional)": 4
+    }
+  },
   "items": [
-    {"phase": "30", "action": "Put the MSP's shared administrator account behind Okta MFA, or have the CEO re-sign exception X-001 with a date.", "cites": ["R-008", "X-001"]},
-    {"phase": "30", "action": "Restore the patient data store from backup once, end to end, and record how long it took.", "cites": ["R-010", "PR.DS-11", "A.8.13"]},
-    {"phase": "30", "action": "Take a written risk appetite to the board, or record that management's working appetite stands until it does.", "cites": ["GV.RM-02"]},
-    {"phase": "60", "action": "Run a tabletop on the incident response plan against the 10-day BAA notice, and sign a response retainer.", "cites": ["R-012", "RS.MA-01"]},
-    {"phase": "60", "action": "Test the exit plan for both high-criticality providers, starting with the hosting arrangement.", "cites": ["VA-001", "VA-002"]},
-    {"phase": "60", "action": "Classify the care-summary AI deployment and record a control for each of its five uncontrolled attack classes.", "cites": ["D-001"]},
-    {"phase": "90", "action": "Rate the remaining CSF outcomes that SOC 2 and ISO 27001 readiness depend on, starting with access reviews.", "cites": ["PR.AA-05", "A.5.18"]},
-    {"phase": "90", "action": "Approve the six draft policies the SOC 2 effort produced, with named owners and review dates.", "cites": ["GV.PO-01", "A.5.1"]}
+    {
+      "phase": "30",
+      "action": "Put the MSP's shared administrator account behind Okta MFA, or have the CEO re-sign exception X-001 with a date.",
+      "cites": [
+        "R-008",
+        "X-001"
+      ],
+      "owner": "Bayline IT Services (fictional MSP)",
+      "effortDays": 3
+    },
+    {
+      "phase": "30",
+      "action": "Restore the patient data store from backup once, end to end, and record how long it took.",
+      "cites": [
+        "R-010",
+        "PR.DS-11",
+        "A.8.13"
+      ],
+      "owner": "CTO (fictional)",
+      "effortDays": 4
+    },
+    {
+      "phase": "30",
+      "action": "Take a written risk appetite to the board, or record that management's working appetite stands until it does.",
+      "cites": [
+        "GV.RM-02"
+      ],
+      "owner": "CEO (fictional)",
+      "effortDays": 1
+    },
+    {
+      "phase": "60",
+      "action": "Run a tabletop on the incident response plan against the 10-day BAA notice, and sign a response retainer.",
+      "cites": [
+        "R-012",
+        "RS.MA-01"
+      ],
+      "owner": "Fractional CISO (fictional)",
+      "effortDays": 4
+    },
+    {
+      "phase": "60",
+      "action": "Test the exit plan for both high-criticality providers, starting with the hosting arrangement.",
+      "cites": [
+        "VA-001",
+        "VA-002"
+      ],
+      "owner": "CTO (fictional)",
+      "effortDays": 5
+    },
+    {
+      "phase": "60",
+      "action": "Classify the care-summary AI deployment and record a control for each of its five uncontrolled attack classes.",
+      "cites": [
+        "D-001"
+      ],
+      "owner": "Fractional CISO (fictional)",
+      "effortDays": 4
+    },
+    {
+      "phase": "90",
+      "action": "Rate the remaining CSF outcomes that SOC 2 and ISO 27001 readiness depend on, starting with access reviews.",
+      "cites": [
+        "PR.AA-05",
+        "A.5.18"
+      ],
+      "owner": "Fractional CISO (fictional)",
+      "effortDays": 8
+    },
+    {
+      "phase": "90",
+      "action": "Approve the six draft policies the SOC 2 effort produced, with named owners and review dates.",
+      "cites": [
+        "GV.PO-01",
+        "A.5.1"
+      ],
+      "owner": "Fractional CISO (fictional)",
+      "effortDays": 5
+    }
   ]
 }

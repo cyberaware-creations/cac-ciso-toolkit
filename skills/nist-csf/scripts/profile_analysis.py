@@ -2838,7 +2838,10 @@ def _cmd_crosswalk(args):
     usage = ("usage: crosswalk list\n"
              "       crosswalk coverage <store.csfp> --lens iso-27001-2022 [--agg min|mean] [--json]\n"
              "       crosswalk reverse  <store.csfp> --control 'A.8.9' [--lens iso-27001-2022]\n"
-             "       crosswalk soa      <store.csfp> --lens iso-27001-2022 [--out soa.csv]")
+             "       crosswalk soa      <store.csfp> --lens iso-27001-2022 [--out soa.csv]\n"
+             "       crosswalk clauses  <store.csfp> --lens iso-27001-2022 [--out clauses.csv]\n"
+             "                          [--risk F.rr] [--policy F.pol] [--exceptions F.exc]\n"
+             "                          [--metrics F.mtr] [--vendor F.vnd] [--context F.biz]")
     if not pos:
         raise ValueError(usage)
     sub = pos[0]
@@ -2913,6 +2916,9 @@ def _cmd_crosswalk(args):
     if sub == "soa":
         return _crosswalk_soa(store, asmts, settings, cw, lens, opt)
 
+    if sub == "clauses":
+        return _crosswalk_clauses(asmts, settings, cw, lens, opt)
+
     if sub == "reverse":
         control = _s(opt.get("control")) if isinstance(opt.get("control"), (str, list)) else None
         if not control:
@@ -2981,17 +2987,8 @@ def derive_soa_rows(assessments: list[dict], crosswalk: dict, settings: dict) ->
             continue
         cid = ctl["id"]
         c = by_ctl.get(cid)
-        if c is None:
-            status = SOA_STATUS_CATEGORY_ONLY if cid in coarse else SOA_STATUS_OUTSIDE
-            subs = []
-        else:
-            subs = c["mappedSubcategories"]
-            if c["bandSuppressed"]:
-                status = SOA_STATUS_WITHHELD
-            elif c["score"] is None:
-                status = SOA_STATUS_UNRATED
-            else:
-                status = c["band"]
+        subs = c["mappedSubcategories"] if c else []
+        status = _lens_status(c, cid, coarse)
         intake = sorted({source[s] for s in subs if source.get(s)}, key=_crosswalk_sort_key)
         # `basis` repeats the disclaimer on every row on purpose: a SoA draft gets forwarded and
         # opened in spreadsheets, and a disclaimer printed only to a terminal stays behind.
@@ -3012,23 +3009,10 @@ def _crosswalk_soa(store, asmts, settings, cw, lens, opt) -> int:
             f"a Statement of Applicability is an ISO/IEC 27001 artifact; the {lens} lens has none. "
             f"Use `crosswalk coverage` for that lens instead.")
     out = _s(opt.get("out")) if isinstance(opt.get("out"), (str, list)) else None
-    if out and os.path.exists(out):
-        raise ValueError(
-            f"{out} already exists and is not overwritten: a SoA draft is where a person records "
-            f"applicability decisions, and regenerating over one would erase them. Choose a new path.")
     rows = derive_soa_rows(asmts, cw, settings)
-    buf = io.StringIO()
-    w = csv.writer(buf, lineterminator="\n")
-    w.writerow(SOA_HEADER)
-    w.writerows(rows)
-    if out:
-        with open(out, "w", encoding="utf-8", newline="") as f:
-            f.write(buf.getvalue())
-        say = sys.stdout
-    else:
-        # The CSV owns stdout; the summary and the disclaimer go to stderr, never nowhere.
-        sys.stdout.write(buf.getvalue())
-        say = sys.stderr
+    _write_draft_csv(SOA_HEADER, rows, out)
+    # Without --out the CSV owns stdout; the summary and the disclaimer go to stderr, never nowhere.
+    say = sys.stdout if out else sys.stderr
     counts: dict[str, int] = {}
     for r in rows:
         counts[r[4]] = counts.get(r[4], 0) + 1
@@ -3041,6 +3025,135 @@ def _crosswalk_soa(store, asmts, settings, cw, lens, opt) -> int:
           f"{counts.get(SOA_STATUS_UNRATED, 0)} not yet rated · "
           f"{direct} not reached by CSF, to assess directly against the standard", file=say)
     print("  applicable and justification are blank on every row: a person decides them.", file=say)
+    print("  Labels are CAC paraphrases, not ISO/IEC text. Bring your own copy of the standard.",
+          file=say)
+    print(f"\n  {CROSSWALK_DISCLAIMER}", file=say)
+    return 0
+
+
+# The ISO/IEC 27001 management clauses (4 to 10): the half of a certification that Annex A does
+# not cover, and the first thing a certification conversation walks through. Darren, 2026-12-14.
+CLAUSE_HEADER = ("controlId", "cacLabel", "evidenceStatus", "csfSubcategories", "intakeSources",
+                 "toolkitRecords", "basis")
+CLAUSE_RECORDS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..",
+                                   "references", "iso-27001-clause-records.json")
+CLAUSE_NO_RECORD = "no toolkit record: evidence directly"
+
+
+def _lens_status(c, cid: str, coarse: set) -> str:
+    """One control's evidence word, from the lens's own figures. Shared by soa and clauses."""
+    if c is None:
+        return SOA_STATUS_CATEGORY_ONLY if cid in coarse else SOA_STATUS_OUTSIDE
+    if c["bandSuppressed"]:
+        return SOA_STATUS_WITHHELD
+    if c["score"] is None:
+        return SOA_STATUS_UNRATED
+    return c["band"]
+
+
+def _register_count(path: str, skill: str, spec: dict) -> int:
+    """How many records a register holds. A count, never a judgement about a clause."""
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
+    family = data.get("family") if isinstance(data, dict) else None
+    # risk-register predates the `family` field, so it is recognised by its own list.
+    looks_right = (family == skill) or (family is None and skill == "risk-register"
+                                        and isinstance(data.get("risks"), list))
+    if not looks_right:
+        raise ValueError(f"--{spec['flag']} {path} is not a {skill} store")
+    n = 0
+    for key in spec["keys"]:
+        v = data.get(key)
+        if isinstance(v, list):
+            n += len(v)
+        elif isinstance(v, dict):
+            # business-context keeps facts grouped by kind: a list counts its entries, and a
+            # filled-in record (the revenue base) counts once.
+            n += sum(len(x) if isinstance(x, list) else (1 if x else 0) for x in v.values())
+    return n
+
+
+def derive_clause_rows(assessments: list[dict], crosswalk: dict, settings: dict,
+                       counts: dict) -> list[list[str]]:
+    """One row per ISO 27001 management clause, in catalogue order. Pure; writes nothing.
+
+    `counts` maps a register's skill name to its record count, for the registers given. A
+    register that was not given reads "not checked", never "none recorded": not looking is not
+    the same as finding nothing.
+    """
+    with open(CLAUSE_RECORDS_PATH, encoding="utf-8") as f:
+        mapping = json.load(f)
+    cov = derive_crosswalk_coverage(assessments, crosswalk, settings, agg="min")
+    comp = crosswalk_completeness(crosswalk, assessments)
+    by_ctl = {c["controlId"]: c for c in cov["controls"]}
+    coarse = set(comp["controlsCategoryOnly"])
+    source = {a["subcategoryId"]: a.get("source") for a in in_scope(assessments)
+              if a.get("current") is not None}
+    rows = []
+    for ctl in crosswalk["catalog"].get("controls", []):
+        if ctl.get("groupingId") not in SOA_EXCLUDED_GROUPINGS:
+            continue
+        cid = ctl["id"]
+        c = by_ctl.get(cid)
+        subs = c["mappedSubcategories"] if c else []
+        intake = sorted({source[s] for s in subs if source.get(s)}, key=_crosswalk_sort_key)
+        regs = mapping["clauses"].get(cid, [])
+        if not regs:
+            recs = CLAUSE_NO_RECORD
+        else:
+            parts = []
+            for skill in regs:
+                if skill not in counts:
+                    parts.append(f"{skill}: not checked")
+                elif counts[skill] == 0:
+                    parts.append(f"{skill}: none recorded")
+                else:
+                    parts.append(f"{skill}: {counts[skill]} {mapping['registers'][skill]['noun']}")
+            recs = "; ".join(parts)
+        rows.append([cid, ctl.get("label") or "", _lens_status(c, cid, coarse), ";".join(subs),
+                     ";".join(intake), recs, CROSSWALK_DISCLAIMER])
+    return rows
+
+
+def _write_draft_csv(header, rows, out) -> None:
+    """Shared by soa and clauses: refuse an existing file, else write. A draft like this is where
+    someone records decisions, and regenerating over one would erase them."""
+    if out and os.path.exists(out):
+        raise ValueError(
+            f"{out} already exists and is not overwritten: this draft is where a person records "
+            f"decisions, and regenerating over one would erase them. Choose a new path.")
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator="\n")
+    w.writerow(header)
+    w.writerows(rows)
+    if out:
+        with open(out, "w", encoding="utf-8", newline="") as f:
+            f.write(buf.getvalue())
+    else:
+        sys.stdout.write(buf.getvalue())
+
+
+def _crosswalk_clauses(asmts, settings, cw, lens, opt) -> int:
+    if lens not in SOA_LENSES:
+        raise ValueError(f"the ISMS management clauses are ISO/IEC 27001's; the {lens} lens has none.")
+    with open(CLAUSE_RECORDS_PATH, encoding="utf-8") as f:
+        registers = json.load(f)["registers"]
+    out = _s(opt.get("out")) if isinstance(opt.get("out"), (str, list)) else None
+    counts = {}
+    for skill, spec in registers.items():
+        path = opt.get(spec["flag"])
+        if isinstance(path, (str, list)):
+            counts[skill] = _register_count(_s(path), skill, spec)
+    rows = derive_clause_rows(asmts, cw, settings, counts)
+    _write_draft_csv(CLAUSE_HEADER, rows, out)
+    say = sys.stdout if out else sys.stderr
+    direct = sum(1 for r in rows if r[5] == CLAUSE_NO_RECORD)
+    print(f"ISO 27001 management clauses (4 to 10): {len(rows)} clauses -> {out or 'stdout'}", file=say)
+    print(f"  {len(rows) - direct} have a toolkit register that may hold records bearing on them "
+          f"(counted: {', '.join(sorted(counts)) or 'none given'}) · {direct} have no toolkit "
+          f"record and must be evidenced directly", file=say)
+    print("  A count of records is not a judgement that a clause is fulfilled; an auditor decides "
+          "that against the standard.", file=say)
     print("  Labels are CAC paraphrases, not ISO/IEC text. Bring your own copy of the standard.",
           file=say)
     print(f"\n  {CROSSWALK_DISCLAIMER}", file=say)

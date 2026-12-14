@@ -277,7 +277,26 @@ It is read-only, ISO 27001 only (no other lens has a SoA), and it refuses to wri
 file, because a SoA draft is where someone records applicability decisions. ISMS clauses 4 to 10
 are not rows: they are mandatory, so an applicability column means nothing for them; their
 readiness is in `crosswalk coverage`. Without `--out` the CSV goes to stdout and the summary to
-stderr. Guarded by
+stderr.
+
+**ISO 27001 management clauses (4 to 10).** The other half of a certification, and the first thing
+an ISO conversation walks through. `crosswalk clauses` writes one row per clause (26) beside the
+SoA draft:
+
+```bash
+python3 scripts/profile_analysis.py crosswalk clauses acme.csfp --lens iso-27001-2022 --out clauses.csv \
+    --risk risks.rr --policy policies.pol --exceptions exceptions.exc --metrics metrics.mtr \
+    --vendor vendors.vnd --context context.biz
+```
+
+Each row carries the lens's evidence status and mapped CSF outcomes, as the SoA does, plus
+`toolkitRecords`: which register would hold records bearing on the clause, and **how many it
+holds** ("risk-register: 12 risks"). A register you did not pass reads "not checked", never "none
+recorded". A clause no register holds (ISMS scope, internal audit, management review and others)
+reads "no toolkit record: evidence directly". Which register bears on which clause is CAC's own
+judgment, kept in `references/iso-27001-clause-records.json`. **A count of records is never a
+judgment that a clause is fulfilled** — say so when you present it. Read-only, never overwrites,
+guarded by `evals/iso-clauses.sh`. Guarded by
 `evals/soa-draft.sh`. Tell the user what the summary says: the draft is derived from the CSF
 assessment and is not an audit, and the labels are paraphrases to read beside their own copy of
 the standard.

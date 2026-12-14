@@ -182,4 +182,8 @@ rm -f gaps.csv
 # overwrite, so the old copy goes first; this file is generated, never hand-edited.
 rm -f soa-draft.csv
 $CSF crosswalk soa posture.csfp --lens iso-27001-2022 --out soa-draft.csv >/dev/null
+rm -f iso-clauses.csv
+$CSF crosswalk clauses posture.csfp --lens iso-27001-2022 --out iso-clauses.csv \
+  --risk risks.rr --policy policies.pol --exceptions exceptions.exc --vendor vendors.vnd \
+  --context context.biz >/dev/null
 echo "rebuilt the fictional Fernbrook stores in $E"

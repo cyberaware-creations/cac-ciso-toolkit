@@ -224,6 +224,11 @@
       "reason": "Behavioural suite over the real CLI. Asserts what the engine DOES, not a defect it forbids."
     },
     {
+      "path": "skills/nist-csf/evals/iso-clauses.sh",
+      "role": "guard",
+      "forbids": "an ISO 27001 management-clause checklist carrying wording beyond the catalogue ID and label, reporting an unread register as empty, or overwriting a started checklist"
+    },
+    {
       "path": "skills/nist-csf/evals/soa-draft.sh",
       "role": "guard",
       "forbids": "an ISO 27001 SoA draft carrying wording beyond the catalogue ID and label, inferring applicability, or overwriting a started SoA (BL-300)"
