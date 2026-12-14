@@ -258,7 +258,7 @@ guard proved: the exact failure GP-1.9 exists for. So the third answer is record
 `"permanent": true` on the registry row — and the run counts the two kinds apart:
 
 ```
-48 eval script(s) classified; 0 candidate(s) awaiting enrolment, 1 permanent (unmutatable by design)
+49 eval script(s) classified; 0 candidate(s) awaiting enrolment, 1 permanent (unmutatable by design)
 ```
 
 Printing a settled verdict as *"not yet enrolled"* would be a small, permanent untruth in the
@@ -405,6 +405,7 @@ prove only that the fixture still works.
 | `decisions-render.sh` | `incident-materiality` | a decision rendered as a raw Python dict repr instead of its text | render |
 | `decisions-render.sh` | `metrics-register` | a decision rendered as a raw Python dict repr instead of its text | render |
 | `iso-clauses.sh` | `nist-csf` | an ISO 27001 management-clause checklist carrying wording beyond the catalogue's ID and label, reporting a register it never read as empty, or overwriting a started checklist | no-normative-text · not-checked-is-not-none · no-overwrite |
+| `iso-walkthrough.sh` | `nist-csf` | an ISO 27001 certification walkthrough dropping a management clause from the page, counting the SoA its own way, or claiming readiness with a percentage | every-clause-once · one-set-of-numbers · no-readiness-claim |
 | `soa-draft.sh` | `nist-csf` | an ISO 27001 Statement of Applicability draft carrying wording beyond the catalogue's ID and label, inferring applicability, or overwriting a started SoA (BL-300) | no-normative-text · applicability-blank · no-overwrite |
 | `decisions-render.sh` | `nist-csf` | a decision rendered as a raw Python dict repr instead of its text | render |
 | `decisions-render.sh` | `risk-register` | a decision rendered as a raw Python dict repr instead of its text | render |

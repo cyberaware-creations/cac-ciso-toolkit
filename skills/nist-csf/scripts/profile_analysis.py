@@ -65,6 +65,11 @@ Mutations (each appends an append-only history event and rewrites the store):
   crosswalk soa     <store.csfp> --lens iso-27001-2022 [--out soa.csv]
                     Read-only ISO 27001 Statement of Applicability draft: one row per Annex A
                     control; applicable and justification left blank for a person.
+  crosswalk clauses <store.csfp> --lens iso-27001-2022 [--out clauses.csv] [--risk F ...]
+                    Read-only checklist of the ISO 27001 management clauses (4 to 10).
+  crosswalk walkthrough <store.csfp> --lens iso-27001-2022 [--out walk.json] [--risk F ...]
+                    Read-only ISO 27001 certification walkthrough: the clauses in nine steps,
+                    with the SoA draft's counts. Render with render_iso_walkthrough.py.
 
 Usage:
   python3 profile_analysis.py init --name "Acme Corp" --out acme.csfp --owner CISO
@@ -2841,7 +2846,9 @@ def _cmd_crosswalk(args):
              "       crosswalk soa      <store.csfp> --lens iso-27001-2022 [--out soa.csv]\n"
              "       crosswalk clauses  <store.csfp> --lens iso-27001-2022 [--out clauses.csv]\n"
              "                          [--risk F.rr] [--policy F.pol] [--exceptions F.exc]\n"
-             "                          [--metrics F.mtr] [--vendor F.vnd] [--context F.biz]")
+             "                          [--metrics F.mtr] [--vendor F.vnd] [--context F.biz]\n"
+             "       crosswalk walkthrough <store.csfp> --lens iso-27001-2022 [--out walk.json]\n"
+             "                          [the same register flags as clauses]")
     if not pos:
         raise ValueError(usage)
     sub = pos[0]
@@ -2918,6 +2925,9 @@ def _cmd_crosswalk(args):
 
     if sub == "clauses":
         return _crosswalk_clauses(asmts, settings, cw, lens, opt)
+
+    if sub == "walkthrough":
+        return _crosswalk_walkthrough(store, asmts, settings, cw, lens, opt)
 
     if sub == "reverse":
         control = _s(opt.get("control")) if isinstance(opt.get("control"), (str, list)) else None
@@ -3136,14 +3146,8 @@ def _write_draft_csv(header, rows, out) -> None:
 def _crosswalk_clauses(asmts, settings, cw, lens, opt) -> int:
     if lens not in SOA_LENSES:
         raise ValueError(f"the ISMS management clauses are ISO/IEC 27001's; the {lens} lens has none.")
-    with open(CLAUSE_RECORDS_PATH, encoding="utf-8") as f:
-        registers = json.load(f)["registers"]
     out = _s(opt.get("out")) if isinstance(opt.get("out"), (str, list)) else None
-    counts = {}
-    for skill, spec in registers.items():
-        path = opt.get(spec["flag"])
-        if isinstance(path, (str, list)):
-            counts[skill] = _register_count(_s(path), skill, spec)
+    counts = _given_register_counts(opt)
     rows = derive_clause_rows(asmts, cw, settings, counts)
     _write_draft_csv(CLAUSE_HEADER, rows, out)
     say = sys.stdout if out else sys.stderr
@@ -3156,6 +3160,110 @@ def _crosswalk_clauses(asmts, settings, cw, lens, opt) -> int:
           "that against the standard.", file=say)
     print("  Labels are CAC paraphrases, not ISO/IEC text. Bring your own copy of the standard.",
           file=say)
+    print(f"\n  {CROSSWALK_DISCLAIMER}", file=say)
+    return 0
+
+
+def _given_register_counts(opt) -> dict:
+    """Record counts for the registers named on the command line, and only those."""
+    with open(CLAUSE_RECORDS_PATH, encoding="utf-8") as f:
+        registers = json.load(f)["registers"]
+    counts = {}
+    for skill, spec in registers.items():
+        path = opt.get(spec["flag"])
+        if isinstance(path, (str, list)):
+            counts[skill] = _register_count(_s(path), skill, spec)
+    return counts
+
+
+def derive_walkthrough(store: dict, crosswalk: dict, counts: dict, as_of: str) -> dict:
+    """The ISO/IEC 27001 certification walkthrough: the management clauses in the order a
+    certification conversation takes them, with the SoA draft's counts at its step. Pure.
+
+    It derives nothing of its own. Each clause carries exactly the evidence word and the
+    toolkit-record phrase `crosswalk clauses` writes, and the SoA step carries the counts
+    `crosswalk soa` prints, so the page and the two CSVs can never disagree.
+    """
+    with open(CLAUSE_RECORDS_PATH, encoding="utf-8") as f:
+        mapping = json.load(f)
+    asmts, settings = store["assessments"], store["profile"]["settings"]
+    rows = {r[0]: r for r in derive_clause_rows(asmts, crosswalk, settings, counts)}
+    soa = derive_soa_rows(asmts, crosswalk, settings)
+    bands = dict(CROSSWALK_BANDS)
+    soa_counts = {
+        "controls": len(soa),
+        "banded": sum(1 for r in soa if r[4] in bands),
+        "withheld": sum(1 for r in soa if r[4] == SOA_STATUS_WITHHELD),
+        "notYetRated": sum(1 for r in soa if r[4] == SOA_STATUS_UNRATED),
+        "assessDirectly": sum(1 for r in soa if r[4] in (SOA_STATUS_OUTSIDE,
+                                                          SOA_STATUS_CATEGORY_ONLY)),
+    }
+    placed: list[str] = []
+    steps = []
+    for st in mapping["steps"]:
+        clauses = []
+        for cid in st["clauses"]:
+            r = rows.get(cid)
+            if r is None:
+                raise ValueError(f"the walkthrough names {cid}, which is not a management clause "
+                                 f"in the {crosswalk['catalog'].get('name')} catalogue")
+            placed.append(cid)
+            clauses.append({"id": cid, "label": r[1], "evidenceStatus": r[2],
+                            "csfSubcategories": [x for x in r[3].split(";") if x],
+                            "toolkitRecords": r[5]})
+        steps.append({"id": st["id"], "title": st["title"], "clauses": clauses,
+                      "soa": soa_counts if st.get("soa") else None,
+                      "summary": bool(st.get("summary")),
+                      "missing": list(st.get("missing") or [])})
+    # Every clause once: a clause left out of every step would drop off the page unseen.
+    if sorted(placed) != sorted(rows) or len(placed) != len(set(placed)):
+        lost = sorted(set(rows) - set(placed), key=_crosswalk_sort_key)
+        twice = sorted({c for c in placed if placed.count(c) > 1}, key=_crosswalk_sort_key)
+        raise ValueError(f"the walkthrough steps must place every management clause exactly "
+                         f"once; missing {lost or 'none'}, repeated {twice or 'none'}")
+    return {
+        "kind": "iso-27001-walkthrough",
+        "version": 1,
+        "frameworkName": crosswalk["catalog"].get("name"),
+        "frameworkVersion": crosswalk["catalog"].get("version"),
+        "profileName": store["profile"].get("name") or "",
+        "owner": ((store["profile"].get("scope") or {}).get("owner") or ""),
+        "asOf": as_of,
+        "asOfZone": "UTC",
+        "registersChecked": sorted(counts),
+        "registersNotChecked": sorted(set(mapping["registers"]) - set(counts)),
+        "steps": steps,
+        "summary": {
+            "clauses": len(rows),
+            "noToolkitRecord": sum(1 for r in rows.values() if r[5] == CLAUSE_NO_RECORD),
+            "withNotChecked": sum(1 for r in rows.values() if "not checked" in r[5]),
+        },
+        "disclaimer": CROSSWALK_DISCLAIMER,
+        "labelSource": "CAC paraphrases, not ISO/IEC text",
+    }
+
+
+def _crosswalk_walkthrough(store, asmts, settings, cw, lens, opt) -> int:
+    if lens not in SOA_LENSES:
+        raise ValueError(f"the {lens} lens has no certification walkthrough: the walkthrough "
+                         f"follows ISO/IEC 27001's management clauses. Use `crosswalk coverage`.")
+    out = _s(opt.get("out")) if isinstance(opt.get("out"), (str, list)) else None
+    counts = _given_register_counts(opt)
+    walk = derive_walkthrough(store, cw, counts, _today())
+    doc = json.dumps(walk, indent=2, ensure_ascii=False) + "\n"
+    if out:
+        with open(out, "w", encoding="utf-8") as f:
+            f.write(doc)
+    else:
+        sys.stdout.write(doc)
+    say = sys.stdout if out else sys.stderr
+    sm = walk["summary"]
+    print(f"ISO 27001 certification walkthrough: {len(walk['steps'])} steps, "
+          f"{sm['clauses']} management clauses -> {out or 'stdout'}", file=say)
+    print(f"  {sm['noToolkitRecord']} clauses have no toolkit record and must be evidenced "
+          f"directly · {sm['withNotChecked']} name a register that was not given (not checked: "
+          f"{', '.join(walk['registersNotChecked']) or 'none'})", file=say)
+    print("  Render it: render_iso_walkthrough.py --in walk.json --out walk.html", file=say)
     print(f"\n  {CROSSWALK_DISCLAIMER}", file=say)
     return 0
 

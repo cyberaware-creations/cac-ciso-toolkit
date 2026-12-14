@@ -296,10 +296,31 @@ recorded". A clause no register holds (ISMS scope, internal audit, management re
 reads "no toolkit record: evidence directly". Which register bears on which clause is CAC's own
 judgment, kept in `references/iso-27001-clause-records.json`. **A count of records is never a
 judgment that a clause is fulfilled** — say so when you present it. Read-only, never overwrites,
-guarded by `evals/iso-clauses.sh`. Guarded by
-`evals/soa-draft.sh`. Tell the user what the summary says: the draft is derived from the CSF
-assessment and is not an audit, and the labels are paraphrases to read beside their own copy of
-the standard.
+guarded by `evals/iso-clauses.sh`. The SoA draft is guarded by `evals/soa-draft.sh`. Tell the
+user what the summary says: both are derived from the CSF assessment and are not an audit, and
+the labels are paraphrases to read beside their own copy of the standard.
+
+**ISO 27001 certification walkthrough.** Use this when the user needs to walk a company through
+ISO certification: in an interview, while onboarding, or when someone asks "what would it take
+to get certified?". It puts the 26 management clauses in the nine steps a certification
+conversation takes (scope and context, leadership and policy, risk assessment and treatment,
+Statement of Applicability, objectives and measurement, support and operation, internal audit
+and management review, improvement, certification audit), with the SoA draft's counts at its
+step and a "still to gather" list per step:
+
+```bash
+python3 scripts/profile_analysis.py crosswalk walkthrough acme.csfp --lens iso-27001-2022 \
+    --out walk.json --risk risks.rr --policy policies.pol --exceptions exceptions.exc \
+    --metrics metrics.mtr --vendor vendors.vnd --context context.biz
+python3 renderers/render_iso_walkthrough.py --in walk.json --out walk.html
+```
+
+It computes nothing of its own: every clause carries the same evidence word and record count as
+`crosswalk clauses`, and the SoA step the same counts as `crosswalk soa`. It never prints a
+percentage or says anything is ready, met or certified; the certification body makes that call.
+The step order and "still to gather" lines are CAC's, in
+`references/iso-27001-clause-records.json`, drafted from the standard's structure and to be
+checked against a licensed copy. Guarded by `evals/iso-walkthrough.sh`.
 
 | Lens | `--lens` | Mapping authority | Labels |
 |---|---|---|---|
