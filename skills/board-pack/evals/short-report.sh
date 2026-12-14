@@ -35,7 +35,7 @@ bad() { checks=$((checks + 1)); fails=$((fails + 1)); printf '  FAIL  %s\n      
 eq()  { if [ "$2" = "$3" ]; then ok "$1"; else bad "$1" "expected [$3], got [$2]"; fi; }
 
 A="$skill/scripts/assemble_pack.py"
-R="$skill/renderers/render_brief.py"
+R="$skill/renderers/render_short_report.py"
 X="$skill/examples/brief"
 echo "short-report: $($PY -V 2>&1)"
 

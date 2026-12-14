@@ -7,7 +7,7 @@ with a new employer — the 2026-12-10 dry run on a fictional company ran to 21 
 one section translated. This renders the SAME `pack.json` as a capped, 3-5 page document,
 so every producer, audience rule, provenance stamp and refusal is reused rather than rebuilt.
 
-    python3 render_brief.py --in pack.json --html brief.html
+    python3 render_short_report.py --in pack.json --html short-report.html
 
 The manifest asks for it with `"mode": "diagnostic"` or `"mode": "new-role"`, which sets the
 title and nothing else. Optional manifest keys `plan` (a plan.json sidecar) and
@@ -308,7 +308,7 @@ def render(pack: dict) -> str:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(prog="render_brief.py",
+    ap = argparse.ArgumentParser(prog="render_short_report.py",
                                  description="Render the short report from an assembled pack.")
     ap.add_argument("--in", dest="inp", required=True, help="pack.json from assemble_pack.py")
     ap.add_argument("--html", required=True, help="where to write the report")
@@ -318,10 +318,10 @@ def main(argv=None) -> int:
             pack = json.load(fh)
         page = render(pack)
     except Refusal as exc:
-        print(f"render_brief: refused — {exc}", file=sys.stderr)
+        print(f"render_short_report: refused — {exc}", file=sys.stderr)
         return 1
     except (OSError, ValueError) as exc:
-        print(f"render_brief: could not read {args.inp}: {exc}", file=sys.stderr)
+        print(f"render_short_report: could not read {args.inp}: {exc}", file=sys.stderr)
         return 1
     with open(args.html, "w", encoding="utf-8") as fh:
         fh.write(page)

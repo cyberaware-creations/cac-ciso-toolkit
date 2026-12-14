@@ -2950,7 +2950,7 @@ def _cmd_crosswalk(args):
 # have no such document, and a file named one for them would be an invented artifact.
 SOA_LENSES = ("iso-27001-2022",)
 SOA_HEADER = ("controlId", "cacLabel", "applicable", "justification",
-              "evidenceStatus", "csfSubcategories", "intakeSources")
+              "evidenceStatus", "csfSubcategories", "intakeSources", "basis")
 # The closed vocabulary of evidenceStatus. Nothing outside it is ever written, which is what
 # lets an eval prove that no wording but the catalogue's own ID and label reaches the file.
 SOA_STATUS_WITHHELD = "withheld"
@@ -2993,7 +2993,10 @@ def derive_soa_rows(assessments: list[dict], crosswalk: dict, settings: dict) ->
             else:
                 status = c["band"]
         intake = sorted({source[s] for s in subs if source.get(s)}, key=_crosswalk_sort_key)
-        rows.append([cid, ctl.get("label") or "", "", "", status, ";".join(subs), ";".join(intake)])
+        # `basis` repeats the disclaimer on every row on purpose: a SoA draft gets forwarded and
+        # opened in spreadsheets, and a disclaimer printed only to a terminal stays behind.
+        rows.append([cid, ctl.get("label") or "", "", "", status, ";".join(subs), ";".join(intake),
+                     CROSSWALK_DISCLAIMER])
     return rows
 
 
@@ -3021,22 +3024,26 @@ def _crosswalk_soa(store, asmts, settings, cw, lens, opt) -> int:
     if out:
         with open(out, "w", encoding="utf-8", newline="") as f:
             f.write(buf.getvalue())
+        say = sys.stdout
     else:
+        # The CSV owns stdout; the summary and the disclaimer go to stderr, never nowhere.
         sys.stdout.write(buf.getvalue())
-        return 0
+        say = sys.stderr
     counts: dict[str, int] = {}
     for r in rows:
         counts[r[4]] = counts.get(r[4], 0) + 1
     banded = sum(v for k, v in counts.items() if k in dict(CROSSWALK_BANDS))
     direct = counts.get(SOA_STATUS_OUTSIDE, 0) + counts.get(SOA_STATUS_CATEGORY_ONLY, 0)
-    print(f"Statement of Applicability draft: {len(rows)} Annex A controls -> {out}")
+    print(f"Statement of Applicability draft: {len(rows)} Annex A controls -> {out or 'stdout'}",
+          file=say)
     print(f"  {banded} carry a band derived from the CSF assessment · "
           f"{counts.get(SOA_STATUS_WITHHELD, 0)} withheld as too thinly rated · "
           f"{counts.get(SOA_STATUS_UNRATED, 0)} not yet rated · "
-          f"{direct} not reached by CSF, to assess directly against the standard")
-    print("  applicable and justification are blank on every row: a person decides them.")
-    print("  Labels are CAC paraphrases, not ISO/IEC text. Bring your own copy of the standard.")
-    print(f"\n  {CROSSWALK_DISCLAIMER}")
+          f"{direct} not reached by CSF, to assess directly against the standard", file=say)
+    print("  applicable and justification are blank on every row: a person decides them.", file=say)
+    print("  Labels are CAC paraphrases, not ISO/IEC text. Bring your own copy of the standard.",
+          file=say)
+    print(f"\n  {CROSSWALK_DISCLAIMER}", file=say)
     return 0
 
 

@@ -9,7 +9,7 @@
       "defeats": [
         "a plan item citing an ID the pack does not hold is refused"
       ],
-      "file": "skills/board-pack/renderers/render_brief.py",
+      "file": "skills/board-pack/renderers/render_short_report.py",
       "find": "        unknown = [c for c in cites if c not in citable]\n",
       "replace": "        unknown = []\n"
     },
@@ -19,7 +19,7 @@
       "defeats": [
         "escalations are capped at 6, with the rest counted"
       ],
-      "file": "skills/board-pack/renderers/render_brief.py",
+      "file": "skills/board-pack/renderers/render_short_report.py",
       "find": "CAP_ESCALATIONS = 6\n",
       "replace": "CAP_ESCALATIONS = 60\n"
     }

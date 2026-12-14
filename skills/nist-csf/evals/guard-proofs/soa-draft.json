@@ -10,8 +10,8 @@
         "every cell is a catalogue ID or label, a vocabulary word, a CSF ID or an intake ID"
       ],
       "file": "skills/nist-csf/scripts/profile_analysis.py",
-      "find": "        rows.append([cid, ctl.get(\"label\") or \"\", \"\", \"\", status, \";\".join(subs), \";\".join(intake)])\n",
-      "replace": "        rows.append([cid, (ctl.get(\"label\") or \"\") + \" (per the standard)\", \"\", \"\", status, \";\".join(subs), \";\".join(intake)])\n"
+      "find": "        rows.append([cid, ctl.get(\"label\") or \"\", \"\", \"\", status, \";\".join(subs), \";\".join(intake),\n",
+      "replace": "        rows.append([cid, (ctl.get(\"label\") or \"\") + \" (per the standard)\", \"\", \"\", status, \";\".join(subs), \";\".join(intake),\n"
     },
     {
       "half": "applicability-blank",
@@ -20,8 +20,8 @@
         "applicable and justification are blank on all 93 rows"
       ],
       "file": "skills/nist-csf/scripts/profile_analysis.py",
-      "find": "        rows.append([cid, ctl.get(\"label\") or \"\", \"\", \"\", status, \";\".join(subs), \";\".join(intake)])\n",
-      "replace": "        rows.append([cid, ctl.get(\"label\") or \"\", \"yes\" if subs else \"\", \"\", status, \";\".join(subs), \";\".join(intake)])\n"
+      "find": "        rows.append([cid, ctl.get(\"label\") or \"\", \"\", \"\", status, \";\".join(subs), \";\".join(intake),\n",
+      "replace": "        rows.append([cid, ctl.get(\"label\") or \"\", \"yes\" if subs else \"\", \"\", status, \";\".join(subs), \";\".join(intake),\n"
     },
     {
       "half": "no-overwrite",

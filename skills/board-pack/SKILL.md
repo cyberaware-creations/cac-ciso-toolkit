@@ -568,7 +568,7 @@ heavy. Add `"mode": "diagnostic"` (or `"new-role"`) to the manifest, optionally 
 sidecar and up to two `certifications`, assemble as usual, then:
 
 ```bash
-python3 renderers/render_brief.py --in pack.json --html brief.html
+python3 renderers/render_short_report.py --in pack.json --html short-report.html
 ```
 
 It reads the same `pack.json`, so nothing is recomputed. Seven fixed, capped sections, 3 to 5

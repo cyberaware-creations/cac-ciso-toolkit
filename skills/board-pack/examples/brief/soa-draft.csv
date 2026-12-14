@@ -1,94 +1,94 @@
-controlId,cacLabel,applicable,justification,evidenceStatus,csfSubcategories,intakeSources
-A.5.1,"Approved security policy set, communicated",,,withheld,GV.OV-01;GV.OV-02;GV.OV-03;GV.PO-01;GV.PO-02;GV.RM-01;GV.RM-02;GV.RM-03;GV.RM-04;GV.RM-05;GV.RM-06;GV.SC-01;GV.SC-03;PR.AA-05;PR.DS-01,in-0001;in-0002;in-0005
-A.5.2,Security roles and responsibilities defined,,,not yet rated,GV.SC-02;PR.AT-02,
-A.5.3,Conflicting duties separated,,,withheld,GV.OC-05;PR.AA-05;PR.DS-01;PR.DS-02;PR.DS-10,in-0002
-A.5.4,Management backs security expectations,,,not yet rated,GV.RR-01;GV.SC-02,
-A.5.5,Ties kept with relevant authorities,,,not reached by CSF: assess directly,,
-A.5.6,Engaged with security interest groups,,,not reached by CSF: assess directly,,
-A.5.7,Threat intel gathered and used,,,not yet rated,DE.AE-07;ID.RA-02;ID.RA-03;ID.RA-05;ID.RA-06,
-A.5.8,Security built into project work,,,not yet rated,ID.AM-08,
-A.5.9,Assets inventoried with owners,,,withheld,ID.AM-01;ID.AM-02;ID.AM-05;ID.AM-07;ID.AM-08;PR.PS-02;PR.PS-03,in-0002;in-0003
-A.5.10,Acceptable-use rules for assets set,,,not yet rated,PR.DS-01;PR.DS-02;PR.DS-10,
-A.5.11,Assets returned on exit,,,not reached by CSF: assess directly,,
-A.5.12,Information classified by sensitivity,,,not yet rated,ID.AM-05;ID.AM-08,
-A.5.13,Information labelled per classification,,,not yet rated,ID.AM-05;ID.AM-08;PR.DS-01;PR.DS-02;PR.DS-10,
-A.5.14,Information transfers protected,,,withheld,ID.AM-03;PR.AA-05;PR.DS-01;PR.DS-02;PR.DS-10,in-0002
-A.5.15,Access control rules established,,,withheld,PR.AA-01;PR.AA-03;PR.AA-05;PR.DS-01;PR.DS-02;PR.DS-10,in-0002
-A.5.16,Identities managed across lifecycle,,,weak,PR.AA-03;PR.AA-04;PR.AA-05,in-0002
-A.5.17,Authentication secrets managed safely,,,weak,PR.AA-03;PR.AA-05,in-0002
-A.5.18,Access rights provisioned and reviewed,,,weak,PR.AA-01;PR.AA-03;PR.AA-05,in-0002
-A.5.19,Security governed in supplier relationships,,,withheld,GV.OV-01;GV.OV-02;GV.OV-03;GV.RM-05;GV.SC-01;GV.SC-03;GV.SC-04;GV.SC-05;GV.SC-06;GV.SC-07;GV.SC-09;GV.SC-10;ID.AM-08;ID.IM-02;ID.RA-09;ID.RA-10,in-0006
-A.5.20,Security terms in supplier agreements,,,withheld,GV.OC-03;GV.OC-04;GV.OV-03;GV.SC-01;GV.SC-03;GV.SC-05;GV.SC-06;GV.SC-07;GV.SC-09;GV.SC-10;ID.RA-09;ID.RA-10,in-0001
-A.5.21,ICT supply-chain security managed,,,not yet rated,GV.SC-01;GV.SC-03;GV.SC-09;GV.SC-10,
-A.5.22,Supplier services monitored and reviewed,,,withheld,DE.CM-06;GV.SC-01;GV.SC-04;GV.SC-09;GV.SC-10;ID.AM-04;ID.AM-08;ID.RA-02;ID.RA-03;ID.RA-09;ID.RA-10,in-0006
-A.5.23,Cloud service security governed,,,not reached by CSF: assess directly,,
-A.5.24,Incident response planned and prepared,,,not yet rated,DE.AE-02;ID.IM-04;RS.MA-02,
-A.5.25,Security events assessed and triaged,,,not yet rated,DE.AE-02;DE.AE-04;DE.AE-08;RS.AN-03;RS.AN-08;RS.MA-03;RS.MA-05,
-A.5.26,Incidents responded to per plan,,,withheld,DE.AE-06;DE.AE-08;GV.SC-08;ID.IM-04;RC.RP-01;RC.RP-02;RC.RP-05;RS.CO-02;RS.CO-03;RS.MA-01;RS.MA-02;RS.MA-04;RS.MI-01;RS.MI-02,in-0004
-A.5.27,Lessons learned from incidents,,,withheld,ID.IM-03;ID.IM-04;RC.RP-06;RS.AN-03;RS.MA-01;RS.MA-02,in-0004
-A.5.28,Evidence collected and preserved,,,withheld,RC.CO-03;RS.AN-06;RS.AN-07;RS.MA-01;RS.MA-02,in-0004
-A.5.29,Security sustained during disruption,,,not yet rated,PR.IR-03,
-A.5.30,ICT ready for business continuity,,,not reached by CSF: assess directly,,
-A.5.31,Legal and contractual duties tracked,,,withheld,GV.OC-03;GV.OC-04;GV.SC-05;GV.SC-06;GV.SC-07,in-0001
-A.5.32,Intellectual property rights respected,,,not reached by CSF: assess directly,,
-A.5.33,Records protected from loss,,,CSF Category level only: assess directly,,
-A.5.34,Personal data privacy protected,,,not reached by CSF: assess directly,,
-A.5.35,Security independently reviewed,,,not yet rated,ID.IM-01;ID.IM-02,
-A.5.36,Compliance with security rules checked,,,CSF Category level only: assess directly,,
-A.5.37,Operating procedures documented,,,not reached by CSF: assess directly,,
-A.6.1,Personnel screened before hire,,,not yet rated,GV.RR-04;PR.DS-01;PR.DS-02;PR.DS-10,
-A.6.2,Security duties in employment terms,,,not yet rated,GV.RR-04;PR.DS-01;PR.DS-02;PR.DS-10,
-A.6.3,Staff trained on security,,,not yet rated,GV.RR-04;PR.AT-01;PR.AT-02,
-A.6.4,Disciplinary process for violations,,,not yet rated,GV.RR-04,
-A.6.5,Duties continue after role change,,,not yet rated,GV.RR-04;PR.DS-01;PR.DS-02;PR.DS-10,
-A.6.6,Confidentiality agreements in place,,,not yet rated,GV.RR-04,
-A.6.7,Remote working secured,,,not yet rated,GV.RR-04,
-A.6.8,Staff report security events,,,not yet rated,GV.RR-04;RS.MA-02,
-A.7.1,Physical perimeters secured,,,not yet rated,PR.AA-06,
-A.7.2,Physical entry controlled,,,not yet rated,PR.AA-06,
-A.7.3,Offices and facilities secured,,,not yet rated,PR.AA-06,
-A.7.4,Physical spaces monitored,,,not yet rated,DE.CM-02;DE.CM-03;PR.AA-06,
-A.7.5,Guarded against environmental threats,,,not yet rated,PR.IR-02,
-A.7.6,Secure-area working rules set,,,not reached by CSF: assess directly,,
-A.7.7,Clear desk and screen enforced,,,not yet rated,PR.DS-01,
-A.7.8,Equipment sited and protected,,,not reached by CSF: assess directly,,
-A.7.9,Off-site assets protected,,,not reached by CSF: assess directly,,
-A.7.10,Storage media managed securely,,,not yet rated,ID.AM-08;PR.DS-01,
-A.7.11,Supporting utilities safeguarded,,,not reached by CSF: assess directly,,
-A.7.12,Cabling protected from interference,,,not yet rated,PR.AA-06,
-A.7.13,Equipment maintained properly,,,not yet rated,ID.AM-08,
-A.7.14,Equipment sanitized before reuse/disposal,,,not yet rated,ID.AM-08,
-A.8.1,Endpoint devices protected,,,not reached by CSF: assess directly,,
-A.8.2,Privileged access rights restricted,,,withheld,PR.AA-01;PR.AA-02;PR.AA-05;PR.DS-01;PR.DS-02;PR.DS-10,in-0002
-A.8.3,Information access limited by need,,,withheld,PR.AA-02;PR.AA-05;PR.DS-01;PR.DS-02;PR.DS-10,in-0002
-A.8.4,Source-code access controlled,,,not yet rated,PR.DS-01;PR.DS-02;PR.DS-10,
-A.8.5,Strong authentication enforced,,,weak,PR.AA-01;PR.AA-02;PR.AA-03;PR.AA-05,in-0002
-A.8.6,Capacity managed for availability,,,not yet rated,PR.IR-04,
-A.8.7,Malware defenses maintained,,,not yet rated,PR.DS-01,
-A.8.8,Technical vulnerabilities managed,,,not yet rated,ID.RA-01;PR.DS-01,
-A.8.9,Secure baseline configs set and held,,,not yet rated,PR.PS-01,
-A.8.10,Information deleted when no longer needed,,,not reached by CSF: assess directly,,
-A.8.11,Sensitive data masked,,,not reached by CSF: assess directly,,
-A.8.12,Data leakage prevented,,,not reached by CSF: assess directly,,
-A.8.13,Backups made and restore-tested,,,withheld,PR.DS-11;RC.RP-03;RC.RP-06,in-0002
-A.8.14,Processing redundancy provided,,,not yet rated,PR.IR-03,
-A.8.15,Events logged,,,not yet rated,DE.AE-03;PR.PS-04,
-A.8.16,Activity monitored for anomalies,,,withheld,DE.AE-03;DE.CM-01;DE.CM-03;DE.CM-06;DE.CM-09;ID.RA-02;ID.RA-03,in-0003
-A.8.17,Clocks synchronized,,,not yet rated,PR.DS-01;PR.DS-02;PR.DS-10;PR.PS-04,
-A.8.18,Privileged utilities controlled,,,weak,PR.AA-05,in-0002
-A.8.19,Software installs on systems controlled,,,not yet rated,PR.DS-01;PR.PS-05,
-A.8.20,Network security managed,,,not yet rated,ID.AM-03;PR.DS-02;PR.IR-01,
-A.8.21,Network service security assured,,,not yet rated,ID.AM-03;PR.IR-01,
-A.8.22,Networks segregated,,,not yet rated,ID.AM-03;PR.DS-01;PR.DS-02;PR.DS-10;PR.IR-01,
-A.8.23,Web access filtered,,,not reached by CSF: assess directly,,
-A.8.24,Cryptography applied under policy,,,not reached by CSF: assess directly,,
-A.8.25,Secure development lifecycle followed,,,moderate,PR.PS-06,in-0003
-A.8.26,Application security requirements defined,,,not yet rated,PR.DS-01;PR.DS-02;PR.DS-10,
-A.8.27,Secure architecture principles applied,,,CSF Category level only: assess directly,,
-A.8.28,Secure coding practiced,,,moderate,PR.PS-06,in-0003
-A.8.29,Security testing in development,,,not reached by CSF: assess directly,,
-A.8.30,Outsourced development overseen,,,not reached by CSF: assess directly,,
-A.8.31,"Dev, test, prod environments separated",,,not reached by CSF: assess directly,,
-A.8.32,Changes managed and controlled,,,not yet rated,ID.RA-07,
-A.8.33,Test data protected,,,not reached by CSF: assess directly,,
-A.8.34,Systems protected during audit testing,,,not reached by CSF: assess directly,,
+controlId,cacLabel,applicable,justification,evidenceStatus,csfSubcategories,intakeSources,basis
+A.5.1,"Approved security policy set, communicated",,,withheld,GV.OV-01;GV.OV-02;GV.OV-03;GV.PO-01;GV.PO-02;GV.RM-01;GV.RM-02;GV.RM-03;GV.RM-04;GV.RM-05;GV.RM-06;GV.SC-01;GV.SC-03;PR.AA-05;PR.DS-01,in-0001;in-0002;in-0005,Derived from your NIST CSF assessment — not an audit or certification.
+A.5.2,Security roles and responsibilities defined,,,not yet rated,GV.SC-02;PR.AT-02,,Derived from your NIST CSF assessment — not an audit or certification.
+A.5.3,Conflicting duties separated,,,withheld,GV.OC-05;PR.AA-05;PR.DS-01;PR.DS-02;PR.DS-10,in-0002,Derived from your NIST CSF assessment — not an audit or certification.
+A.5.4,Management backs security expectations,,,not yet rated,GV.RR-01;GV.SC-02,,Derived from your NIST CSF assessment — not an audit or certification.
+A.5.5,Ties kept with relevant authorities,,,not reached by CSF: assess directly,,,Derived from your NIST CSF assessment — not an audit or certification.
+A.5.6,Engaged with security interest groups,,,not reached by CSF: assess directly,,,Derived from your NIST CSF assessment — not an audit or certification.
+A.5.7,Threat intel gathered and used,,,not yet rated,DE.AE-07;ID.RA-02;ID.RA-03;ID.RA-05;ID.RA-06,,Derived from your NIST CSF assessment — not an audit or certification.
+A.5.8,Security built into project work,,,not yet rated,ID.AM-08,,Derived from your NIST CSF assessment — not an audit or certification.
+A.5.9,Assets inventoried with owners,,,withheld,ID.AM-01;ID.AM-02;ID.AM-05;ID.AM-07;ID.AM-08;PR.PS-02;PR.PS-03,in-0002;in-0003,Derived from your NIST CSF assessment — not an audit or certification.
+A.5.10,Acceptable-use rules for assets set,,,not yet rated,PR.DS-01;PR.DS-02;PR.DS-10,,Derived from your NIST CSF assessment — not an audit or certification.
+A.5.11,Assets returned on exit,,,not reached by CSF: assess directly,,,Derived from your NIST CSF assessment — not an audit or certification.
+A.5.12,Information classified by sensitivity,,,not yet rated,ID.AM-05;ID.AM-08,,Derived from your NIST CSF assessment — not an audit or certification.
+A.5.13,Information labelled per classification,,,not yet rated,ID.AM-05;ID.AM-08;PR.DS-01;PR.DS-02;PR.DS-10,,Derived from your NIST CSF assessment — not an audit or certification.
+A.5.14,Information transfers protected,,,withheld,ID.AM-03;PR.AA-05;PR.DS-01;PR.DS-02;PR.DS-10,in-0002,Derived from your NIST CSF assessment — not an audit or certification.
+A.5.15,Access control rules established,,,withheld,PR.AA-01;PR.AA-03;PR.AA-05;PR.DS-01;PR.DS-02;PR.DS-10,in-0002,Derived from your NIST CSF assessment — not an audit or certification.
+A.5.16,Identities managed across lifecycle,,,weak,PR.AA-03;PR.AA-04;PR.AA-05,in-0002,Derived from your NIST CSF assessment — not an audit or certification.
+A.5.17,Authentication secrets managed safely,,,weak,PR.AA-03;PR.AA-05,in-0002,Derived from your NIST CSF assessment — not an audit or certification.
+A.5.18,Access rights provisioned and reviewed,,,weak,PR.AA-01;PR.AA-03;PR.AA-05,in-0002,Derived from your NIST CSF assessment — not an audit or certification.
+A.5.19,Security governed in supplier relationships,,,withheld,GV.OV-01;GV.OV-02;GV.OV-03;GV.RM-05;GV.SC-01;GV.SC-03;GV.SC-04;GV.SC-05;GV.SC-06;GV.SC-07;GV.SC-09;GV.SC-10;ID.AM-08;ID.IM-02;ID.RA-09;ID.RA-10,in-0006,Derived from your NIST CSF assessment — not an audit or certification.
+A.5.20,Security terms in supplier agreements,,,withheld,GV.OC-03;GV.OC-04;GV.OV-03;GV.SC-01;GV.SC-03;GV.SC-05;GV.SC-06;GV.SC-07;GV.SC-09;GV.SC-10;ID.RA-09;ID.RA-10,in-0001,Derived from your NIST CSF assessment — not an audit or certification.
+A.5.21,ICT supply-chain security managed,,,not yet rated,GV.SC-01;GV.SC-03;GV.SC-09;GV.SC-10,,Derived from your NIST CSF assessment — not an audit or certification.
+A.5.22,Supplier services monitored and reviewed,,,withheld,DE.CM-06;GV.SC-01;GV.SC-04;GV.SC-09;GV.SC-10;ID.AM-04;ID.AM-08;ID.RA-02;ID.RA-03;ID.RA-09;ID.RA-10,in-0006,Derived from your NIST CSF assessment — not an audit or certification.
+A.5.23,Cloud service security governed,,,not reached by CSF: assess directly,,,Derived from your NIST CSF assessment — not an audit or certification.
+A.5.24,Incident response planned and prepared,,,not yet rated,DE.AE-02;ID.IM-04;RS.MA-02,,Derived from your NIST CSF assessment — not an audit or certification.
+A.5.25,Security events assessed and triaged,,,not yet rated,DE.AE-02;DE.AE-04;DE.AE-08;RS.AN-03;RS.AN-08;RS.MA-03;RS.MA-05,,Derived from your NIST CSF assessment — not an audit or certification.
+A.5.26,Incidents responded to per plan,,,withheld,DE.AE-06;DE.AE-08;GV.SC-08;ID.IM-04;RC.RP-01;RC.RP-02;RC.RP-05;RS.CO-02;RS.CO-03;RS.MA-01;RS.MA-02;RS.MA-04;RS.MI-01;RS.MI-02,in-0004,Derived from your NIST CSF assessment — not an audit or certification.
+A.5.27,Lessons learned from incidents,,,withheld,ID.IM-03;ID.IM-04;RC.RP-06;RS.AN-03;RS.MA-01;RS.MA-02,in-0004,Derived from your NIST CSF assessment — not an audit or certification.
+A.5.28,Evidence collected and preserved,,,withheld,RC.CO-03;RS.AN-06;RS.AN-07;RS.MA-01;RS.MA-02,in-0004,Derived from your NIST CSF assessment — not an audit or certification.
+A.5.29,Security sustained during disruption,,,not yet rated,PR.IR-03,,Derived from your NIST CSF assessment — not an audit or certification.
+A.5.30,ICT ready for business continuity,,,not reached by CSF: assess directly,,,Derived from your NIST CSF assessment — not an audit or certification.
+A.5.31,Legal and contractual duties tracked,,,withheld,GV.OC-03;GV.OC-04;GV.SC-05;GV.SC-06;GV.SC-07,in-0001,Derived from your NIST CSF assessment — not an audit or certification.
+A.5.32,Intellectual property rights respected,,,not reached by CSF: assess directly,,,Derived from your NIST CSF assessment — not an audit or certification.
+A.5.33,Records protected from loss,,,CSF Category level only: assess directly,,,Derived from your NIST CSF assessment — not an audit or certification.
+A.5.34,Personal data privacy protected,,,not reached by CSF: assess directly,,,Derived from your NIST CSF assessment — not an audit or certification.
+A.5.35,Security independently reviewed,,,not yet rated,ID.IM-01;ID.IM-02,,Derived from your NIST CSF assessment — not an audit or certification.
+A.5.36,Compliance with security rules checked,,,CSF Category level only: assess directly,,,Derived from your NIST CSF assessment — not an audit or certification.
+A.5.37,Operating procedures documented,,,not reached by CSF: assess directly,,,Derived from your NIST CSF assessment — not an audit or certification.
+A.6.1,Personnel screened before hire,,,not yet rated,GV.RR-04;PR.DS-01;PR.DS-02;PR.DS-10,,Derived from your NIST CSF assessment — not an audit or certification.
+A.6.2,Security duties in employment terms,,,not yet rated,GV.RR-04;PR.DS-01;PR.DS-02;PR.DS-10,,Derived from your NIST CSF assessment — not an audit or certification.
+A.6.3,Staff trained on security,,,not yet rated,GV.RR-04;PR.AT-01;PR.AT-02,,Derived from your NIST CSF assessment — not an audit or certification.
+A.6.4,Disciplinary process for violations,,,not yet rated,GV.RR-04,,Derived from your NIST CSF assessment — not an audit or certification.
+A.6.5,Duties continue after role change,,,not yet rated,GV.RR-04;PR.DS-01;PR.DS-02;PR.DS-10,,Derived from your NIST CSF assessment — not an audit or certification.
+A.6.6,Confidentiality agreements in place,,,not yet rated,GV.RR-04,,Derived from your NIST CSF assessment — not an audit or certification.
+A.6.7,Remote working secured,,,not yet rated,GV.RR-04,,Derived from your NIST CSF assessment — not an audit or certification.
+A.6.8,Staff report security events,,,not yet rated,GV.RR-04;RS.MA-02,,Derived from your NIST CSF assessment — not an audit or certification.
+A.7.1,Physical perimeters secured,,,not yet rated,PR.AA-06,,Derived from your NIST CSF assessment — not an audit or certification.
+A.7.2,Physical entry controlled,,,not yet rated,PR.AA-06,,Derived from your NIST CSF assessment — not an audit or certification.
+A.7.3,Offices and facilities secured,,,not yet rated,PR.AA-06,,Derived from your NIST CSF assessment — not an audit or certification.
+A.7.4,Physical spaces monitored,,,not yet rated,DE.CM-02;DE.CM-03;PR.AA-06,,Derived from your NIST CSF assessment — not an audit or certification.
+A.7.5,Guarded against environmental threats,,,not yet rated,PR.IR-02,,Derived from your NIST CSF assessment — not an audit or certification.
+A.7.6,Secure-area working rules set,,,not reached by CSF: assess directly,,,Derived from your NIST CSF assessment — not an audit or certification.
+A.7.7,Clear desk and screen enforced,,,not yet rated,PR.DS-01,,Derived from your NIST CSF assessment — not an audit or certification.
+A.7.8,Equipment sited and protected,,,not reached by CSF: assess directly,,,Derived from your NIST CSF assessment — not an audit or certification.
+A.7.9,Off-site assets protected,,,not reached by CSF: assess directly,,,Derived from your NIST CSF assessment — not an audit or certification.
+A.7.10,Storage media managed securely,,,not yet rated,ID.AM-08;PR.DS-01,,Derived from your NIST CSF assessment — not an audit or certification.
+A.7.11,Supporting utilities safeguarded,,,not reached by CSF: assess directly,,,Derived from your NIST CSF assessment — not an audit or certification.
+A.7.12,Cabling protected from interference,,,not yet rated,PR.AA-06,,Derived from your NIST CSF assessment — not an audit or certification.
+A.7.13,Equipment maintained properly,,,not yet rated,ID.AM-08,,Derived from your NIST CSF assessment — not an audit or certification.
+A.7.14,Equipment sanitized before reuse/disposal,,,not yet rated,ID.AM-08,,Derived from your NIST CSF assessment — not an audit or certification.
+A.8.1,Endpoint devices protected,,,not reached by CSF: assess directly,,,Derived from your NIST CSF assessment — not an audit or certification.
+A.8.2,Privileged access rights restricted,,,withheld,PR.AA-01;PR.AA-02;PR.AA-05;PR.DS-01;PR.DS-02;PR.DS-10,in-0002,Derived from your NIST CSF assessment — not an audit or certification.
+A.8.3,Information access limited by need,,,withheld,PR.AA-02;PR.AA-05;PR.DS-01;PR.DS-02;PR.DS-10,in-0002,Derived from your NIST CSF assessment — not an audit or certification.
+A.8.4,Source-code access controlled,,,not yet rated,PR.DS-01;PR.DS-02;PR.DS-10,,Derived from your NIST CSF assessment — not an audit or certification.
+A.8.5,Strong authentication enforced,,,weak,PR.AA-01;PR.AA-02;PR.AA-03;PR.AA-05,in-0002,Derived from your NIST CSF assessment — not an audit or certification.
+A.8.6,Capacity managed for availability,,,not yet rated,PR.IR-04,,Derived from your NIST CSF assessment — not an audit or certification.
+A.8.7,Malware defenses maintained,,,not yet rated,PR.DS-01,,Derived from your NIST CSF assessment — not an audit or certification.
+A.8.8,Technical vulnerabilities managed,,,not yet rated,ID.RA-01;PR.DS-01,,Derived from your NIST CSF assessment — not an audit or certification.
+A.8.9,Secure baseline configs set and held,,,not yet rated,PR.PS-01,,Derived from your NIST CSF assessment — not an audit or certification.
+A.8.10,Information deleted when no longer needed,,,not reached by CSF: assess directly,,,Derived from your NIST CSF assessment — not an audit or certification.
+A.8.11,Sensitive data masked,,,not reached by CSF: assess directly,,,Derived from your NIST CSF assessment — not an audit or certification.
+A.8.12,Data leakage prevented,,,not reached by CSF: assess directly,,,Derived from your NIST CSF assessment — not an audit or certification.
+A.8.13,Backups made and restore-tested,,,withheld,PR.DS-11;RC.RP-03;RC.RP-06,in-0002,Derived from your NIST CSF assessment — not an audit or certification.
+A.8.14,Processing redundancy provided,,,not yet rated,PR.IR-03,,Derived from your NIST CSF assessment — not an audit or certification.
+A.8.15,Events logged,,,not yet rated,DE.AE-03;PR.PS-04,,Derived from your NIST CSF assessment — not an audit or certification.
+A.8.16,Activity monitored for anomalies,,,withheld,DE.AE-03;DE.CM-01;DE.CM-03;DE.CM-06;DE.CM-09;ID.RA-02;ID.RA-03,in-0003,Derived from your NIST CSF assessment — not an audit or certification.
+A.8.17,Clocks synchronized,,,not yet rated,PR.DS-01;PR.DS-02;PR.DS-10;PR.PS-04,,Derived from your NIST CSF assessment — not an audit or certification.
+A.8.18,Privileged utilities controlled,,,weak,PR.AA-05,in-0002,Derived from your NIST CSF assessment — not an audit or certification.
+A.8.19,Software installs on systems controlled,,,not yet rated,PR.DS-01;PR.PS-05,,Derived from your NIST CSF assessment — not an audit or certification.
+A.8.20,Network security managed,,,not yet rated,ID.AM-03;PR.DS-02;PR.IR-01,,Derived from your NIST CSF assessment — not an audit or certification.
+A.8.21,Network service security assured,,,not yet rated,ID.AM-03;PR.IR-01,,Derived from your NIST CSF assessment — not an audit or certification.
+A.8.22,Networks segregated,,,not yet rated,ID.AM-03;PR.DS-01;PR.DS-02;PR.DS-10;PR.IR-01,,Derived from your NIST CSF assessment — not an audit or certification.
+A.8.23,Web access filtered,,,not reached by CSF: assess directly,,,Derived from your NIST CSF assessment — not an audit or certification.
+A.8.24,Cryptography applied under policy,,,not reached by CSF: assess directly,,,Derived from your NIST CSF assessment — not an audit or certification.
+A.8.25,Secure development lifecycle followed,,,moderate,PR.PS-06,in-0003,Derived from your NIST CSF assessment — not an audit or certification.
+A.8.26,Application security requirements defined,,,not yet rated,PR.DS-01;PR.DS-02;PR.DS-10,,Derived from your NIST CSF assessment — not an audit or certification.
+A.8.27,Secure architecture principles applied,,,CSF Category level only: assess directly,,,Derived from your NIST CSF assessment — not an audit or certification.
+A.8.28,Secure coding practiced,,,moderate,PR.PS-06,in-0003,Derived from your NIST CSF assessment — not an audit or certification.
+A.8.29,Security testing in development,,,not reached by CSF: assess directly,,,Derived from your NIST CSF assessment — not an audit or certification.
+A.8.30,Outsourced development overseen,,,not reached by CSF: assess directly,,,Derived from your NIST CSF assessment — not an audit or certification.
+A.8.31,"Dev, test, prod environments separated",,,not reached by CSF: assess directly,,,Derived from your NIST CSF assessment — not an audit or certification.
+A.8.32,Changes managed and controlled,,,not yet rated,ID.RA-07,,Derived from your NIST CSF assessment — not an audit or certification.
+A.8.33,Test data protected,,,not reached by CSF: assess directly,,,Derived from your NIST CSF assessment — not an audit or certification.
+A.8.34,Systems protected during audit testing,,,not reached by CSF: assess directly,,,Derived from your NIST CSF assessment — not an audit or certification.

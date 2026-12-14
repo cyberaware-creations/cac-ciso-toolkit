@@ -47,7 +47,7 @@ fixture in this release is fictional (Fernbrook Health Data, Inc.).
 
 ### Added
 
-- **BL-294 — the short report.** `board-pack/renderers/render_brief.py` renders a 3-page
+- **BL-294 — the short report.** `board-pack/renderers/render_short_report.py` renders a 3-page
   "Security diagnostic" or "First 90 days" from the same assembled `pack.json`, set by the
   manifest's `mode`. Seven fixed, capped sections; a capped list says how many it left out; an
   untranslated section says "Not yet written". A `plan.json` sidecar holds the 30/60/90 plan, and

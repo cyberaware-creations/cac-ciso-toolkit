@@ -255,14 +255,14 @@ sys.exit(0 if d.get("contextConflicts") else 1)' "$work/ctxpack.json" || {
   --html "$work/bp_conflict.html" --no-pptx) >/dev/null || {
     echo "responsive: FIXTURE FAILED — conflict render_pack errored"; exit 1; }
 
-# The short report (render_brief). A separate renderer over the same assembled document,
+# The short report (render_short_report). A separate renderer over the same assembled document,
 # with a three-column phase grid and a tile row of its own, so it gets its own page here.
 "$PY" "$BP/scripts/assemble_pack.py" assemble "$BP/examples/brief/brief.manifest.json" \
   --out "$work/briefpack.json" >/dev/null 2>&1 || {
     echo "responsive: FIXTURE FAILED — brief assemble errored"; exit 1; }
-(cd "$BP/renderers" && "$PY" render_brief.py --in "$work/briefpack.json" \
+(cd "$BP/renderers" && "$PY" render_short_report.py --in "$work/briefpack.json" \
   --html "$work/bp_brief.html") >/dev/null || {
-    echo "responsive: FIXTURE FAILED — render_brief errored"; exit 1; }
+    echo "responsive: FIXTURE FAILED — render_short_report errored"; exit 1; }
 
 # The crosswalk report. Three lenses of a wide table — the widest tabular page in the
 # suite — and the one shipped renderer this browser suite had never opened. Its own
@@ -498,7 +498,7 @@ covered=(
   "metrics-register/render_executive"   "metrics-register/render_operational"
   "exceptions-register/render_board"    "exceptions-register/render_inventory"
   "incident-materiality/render_board"   "incident-materiality/render_worksheet"
-  "board-pack/render_pack"              "board-pack/render_brief"
+  "board-pack/render_pack"              "board-pack/render_short_report"
   "business-context/render_context"
   "vendor-register/render_board"        "vendor-register/render_operational"
   "ai-register/render_board"            "ai-register/render_operational"

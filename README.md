@@ -380,7 +380,7 @@ skills produce, and outputs it as a print-ready document and an editable PowerPo
   with no translation renders a **visible placeholder**, never an invented line — a board pack is
   the one artifact where a plausible sentence is worse than an obvious hole.
 - **A short report from the same pack.** `"mode": "diagnostic"` or `"new-role"` renders a capped,
-  3-5 page document (`renderers/render_brief.py`) for a client diagnostic or a new role's first 90
+  3-5 page document (`renderers/render_short_report.py`) for a client diagnostic or a new role's first 90
   days. Every 30/60/90 plan item must cite a record the pack holds, and certification readiness is
   shown only as the crosswalk lens's own counts, never a percentage.
 - **A versioned section contract.** Each producer writes a `*.board.json` the assembler validates

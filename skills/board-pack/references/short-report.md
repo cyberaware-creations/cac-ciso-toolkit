@@ -8,7 +8,7 @@ audience rule, provenance stamp and refusal is the full pack's own.
 
 ```bash
 python3 scripts/assemble_pack.py assemble examples/brief/brief.manifest.json --out pack.json
-python3 renderers/render_brief.py --in pack.json --html brief.html
+python3 renderers/render_short_report.py --in pack.json --html short-report.html
 ```
 
 The worked example in `examples/brief/` is a **fictional** company, Fernbrook Health Data, Inc.

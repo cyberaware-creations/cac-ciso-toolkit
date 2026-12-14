@@ -271,9 +271,13 @@ python3 scripts/profile_analysis.py crosswalk soa acme.csfp --lens iso-27001-202
 | `evidenceStatus` | The lens's own band (`strong` · `moderate` · `weak` · `minimal`), `withheld` where the lens suppressed one, `not yet rated`, or `... assess directly` where CSF does not reach the control |
 | `csfSubcategories` | The CSF outcomes mapped to the control |
 | `intakeSources` | The intake records the rated outcomes were confirmed from |
+| `basis` | The not-an-audit disclaimer, on every row, so it travels with any copy of the file |
 
 It is read-only, ISO 27001 only (no other lens has a SoA), and it refuses to write over an existing
-file, because a SoA draft is where someone records applicability decisions. Guarded by
+file, because a SoA draft is where someone records applicability decisions. ISMS clauses 4 to 10
+are not rows: they are mandatory, so an applicability column means nothing for them; their
+readiness is in `crosswalk coverage`. Without `--out` the CSV goes to stdout and the summary to
+stderr. Guarded by
 `evals/soa-draft.sh`. Tell the user what the summary says: the draft is derived from the CSF
 assessment and is not an audit, and the labels are paraphrases to read beside their own copy of
 the standard.

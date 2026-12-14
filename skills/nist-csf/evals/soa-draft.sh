@@ -19,6 +19,9 @@
 #   5. Read-only. The store is byte-identical afterwards, and an existing --out file (a SoA a
 #      person may have started filling in) is never overwritten.
 #   6. A lens with no Statement of Applicability (CIS, 800-53) is refused.
+#   7. The disclaimer travels with the data: a `basis` column carries it on every row, so a
+#      forwarded or spreadsheet-opened copy still says what it is; and when the CSV goes to
+#      stdout, the summary and disclaimer go to stderr rather than nowhere.
 set -u
 
 PY="${PY:-$(command -v python3)}"
@@ -28,7 +31,7 @@ repo="$(cd "$skill/../.." && pwd)"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
-EXPECTED_CHECKS=16
+EXPECTED_CHECKS=18
 checks=0
 fails=0
 ok()  { checks=$((checks + 1)); printf '  ok    %s\n' "$1"; }
@@ -56,11 +59,13 @@ header, body = rows[0], rows[1:]
 print("header", ",".join(header))
 print("rows", len(body))
 print("order", "same" if [r[0] for r in body] == [c["id"] for c in annex] else "different")
+DISCLAIMER = "Derived from your NIST CSF assessment — not an audit or certification."
 vocab = {"strong", "moderate", "weak", "minimal", "withheld", "not yet rated",
          "not reached by CSF: assess directly", "CSF Category level only: assess directly"}
 stray = []
 for r in body:
-    cid, lab, app, just, ev, subs, intake = r
+    cid, lab, app, just, ev, subs, intake, basis = r
+    if basis != DISCLAIMER: stray.append(("basis", cid, basis))
     if label.get(cid) != lab: stray.append(("label", cid, lab))
     if ev not in vocab: stray.append(("evidenceStatus", cid, ev))
     for s in filter(None, subs.split(";")):
@@ -73,12 +78,13 @@ print("withheld", sum(1 for r in body if r[4] == "withheld"))
 print("direct", sum(1 for r in body if r[4].endswith("assess directly")))
 print("banded", sum(1 for r in body if r[4] in ("strong", "moderate", "weak", "minimal")))
 print("cited", sum(1 for r in body if r[6]))
+print("basis", sum(1 for r in body if len(r) > 7 and r[7] == DISCLAIMER))
 PYEOF
 fact() { sed -n "s/^$1 //p" "$work/facts"; }
 
 # ---- 1. shape ---------------------------------------------------------------------------
 eq "the header is fixed" "$(fact header)" \
-   "controlId,cacLabel,applicable,justification,evidenceStatus,csfSubcategories,intakeSources"
+   "controlId,cacLabel,applicable,justification,evidenceStatus,csfSubcategories,intakeSources,basis"
 eq "one row per Annex A control, no clause rows" "$(fact rows)" "93"
 eq "rows are in catalogue order" "$(fact order)" "same"
 # ---- 2. no normative text -----------------------------------------------------------------
@@ -116,6 +122,12 @@ eq "the store is byte-identical afterwards" "$after" "$before"
 echo "controlId,applicable" > "$work/started.csv"; echo "A.5.1,yes" >> "$work/started.csv"
 "$PY" "$E" crosswalk soa "$work/posture.csfp" --lens iso-27001-2022 --out "$work/started.csv" >/dev/null 2>&1
 eq "an existing --out file is refused and left as it was" "$? $(tail -1 "$work/started.csv")" "1 A.5.1,yes"
+# ---- 7. the disclaimer travels with the data -------------------------------------------
+eq "every row carries the not-an-audit disclaimer in its basis column" "$(fact basis)" "93"
+"$PY" "$E" crosswalk soa "$work/posture.csfp" --lens iso-27001-2022 >"$work/stdout.csv" 2>"$work/stdout.err"
+if grep -q "not an audit or certification" "$work/stdout.err" && head -1 "$work/stdout.csv" | grep -q '^controlId,'; then
+  ok "to stdout, the CSV stays clean and the disclaimer goes to stderr"
+else bad "to stdout, the CSV stays clean and the disclaimer goes to stderr" "stderr: $(head -c 200 "$work/stdout.err")"; fi
 # ---- 6. only ISO 27001 has a SoA --------------------------------------------------------
 "$PY" "$E" crosswalk soa "$work/posture.csfp" --lens cis-8.1 --out "$work/cis.csv" >/dev/null 2>&1
 eq "a lens with no Statement of Applicability is refused" "$?$([ -e "$work/cis.csv" ] && echo ' written')" "1"
