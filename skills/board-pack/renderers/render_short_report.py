@@ -329,7 +329,7 @@ th, td { text-align: left; border-bottom: 1px solid #d5dae1; padding: 4px 6px;
 .phase { overflow-wrap: anywhere; }
 .phase ol { padding-left: 18px; margin: 0; }
 .phase li { margin-bottom: 6px; }
-.who { color: #4a5566; font-size: 9pt; white-space: nowrap; }
+.who { display: block; color: #4a5566; font-size: 9pt; overflow-wrap: anywhere; }
 .cap { list-style: none; padding: 6px 0 0; margin: 6px 0 0; border-top: 1px solid #d5dbe3; font-size: 9pt; }
 .cap li { margin-bottom: 2px; }
 .cap .over { color: #9b1c1c; font-weight: 600; }
