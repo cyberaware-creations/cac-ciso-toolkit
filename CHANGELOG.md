@@ -66,16 +66,29 @@ fixture in this release is fictional (Fernbrook Health Data, Inc.).
   manifests job, `python-compat.sh` and the README now name 3.15. The macOS system Python (3.9) is
   no longer tested or promised.
 
-### Decided, not changed
+### BL-298 — every engine's default date is UTC
 
-- **BL-298 — dates stay UTC.** Darren decided on 2026-12-13 that the base time stays UTC, so
-  records agree across time zones. No engine changed. Four engines (exceptions, incident, metrics,
-  policy) still default `--today` to the local date; that inconsistency is open.
+Darren decided on 2026-12-13 that the base time stays UTC, so records agree across time zones,
+and on 2026-12-14 that the engines must be consistent. Four engines (`exceptions-register`,
+`incident-materiality`, `metrics-register`, `policy-register`) and the `policy-register`
+renderer defaulted `--today` to the machine's **local** date while every other engine used UTC;
+they now use UTC too. An explicit `--today` still wins. New check `tools/check-today-utc.py`
+(CAC-TZ-1) calls each engine's own default under a TZ chosen so local and UTC dates differ at the
+moment it runs, and fails any engine that answers with the local date; it failed on 5 of 8 sites
+before the change. `tools/check-sources.py` (a maintainer tool, not shipped to users) still uses
+the local date.
+
+### Also changed on 2026-12-14
+
+- The short-report renderer is `render_short_report.py` (was `render_brief.py`), so it no longer
+  reads like `assemble_pack.py compose-brief`.
+- `crosswalk soa` adds a `basis` column carrying the not-an-audit disclaimer on every row, so it
+  travels with any copy of the file; without `--out`, the summary and disclaimer go to stderr.
 
 ### Ratchets
 
 New guards `board-pack/evals/unassessed-not-a-gap.sh` (3 halves), `board-pack/evals/short-report.sh`
-(2 halves, 21 checks) and `nist-csf/evals/soa-draft.sh` (3 halves, 16 checks), each enrolled under
+(2 halves, 21 checks) and `nist-csf/evals/soa-draft.sh` (3 halves, 18 checks), each enrolled under
 CAC-GP-1 and proved by mutation. `EXPECTED_GUARDS` 44 → 47, `EXPECTED_HALVES` 86 → 94,
 `EXPECTED_PROVED` 126 → 139.
 
