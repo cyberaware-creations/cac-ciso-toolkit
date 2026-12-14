@@ -42,7 +42,7 @@ example is fictional (Fernbrook Health Data, Inc.).
   standard's structure and not from a licensed copy read in this session; check them against
   your copy.
 - `evals/iso-walkthrough.sh` (14 checks), enrolled as a guard at birth with three halves:
-  every-clause-once, one-set-of-numbers, no-readiness-claim. Guards 48 → 49, halves 98 → 101.
+  every-clause-once, one-set-of-numbers, no-readiness-claim. Guards 48 → 49, halves 98 → 101, proved checks 144 → 147.
   The page is measured by `responsive.sh` at every width and for AA contrast.
 
 ### Fixed
