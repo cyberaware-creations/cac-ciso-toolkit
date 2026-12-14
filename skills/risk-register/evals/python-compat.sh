@@ -27,15 +27,16 @@ set -u
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 repo="$(cd "$here/../../.." && pwd)"
 
-# The supported floor. macOS ships 3.9.6 at /usr/bin/python3, which makes this free to
-# check on any Mac. Raise the floor here and in README.md together, never separately.
+# The supported floor: the latest stable Python (3.15 since 2026-12-13; it was 3.9, what
+# macOS ships at /usr/bin/python3, before that). Change the floor here, in README.md and in
+# the CI workflow together, never separately.
 FLOOR_MAJOR=3
-FLOOR_MINOR=9
+FLOOR_MINOR=15
 PY="${1:-/usr/bin/python3}"
 
 if ! command -v "$PY" >/dev/null 2>&1 && [ ! -x "$PY" ]; then
   echo "python-compat: no interpreter at '$PY'."
-  echo "  Pass one explicitly: ./python-compat.sh /path/to/python3.9"
+  echo "  Pass one explicitly: ./python-compat.sh /path/to/python3.15"
   echo "  Checking against your default python3 would defeat the point of this test."
   exit 2
 fi

@@ -1589,7 +1589,12 @@ def _cmd_link(args):
 
 
 def _today(args) -> str:
-    return check_date(args.today, "--today") if args.today else date.today().isoformat()
+    # The UTC date, never date.today(): Darren decided on 2026-12-14 (BL-298) that the base time
+    # is UTC across every engine, so registers agree with each other and across time zones.
+    # Guarded by tools/check-today-utc.py.
+    if args.today:
+        return check_date(args.today, "--today")
+    return datetime.now(timezone.utc).date().isoformat()
 
 
 def _cmd_analyze(args):

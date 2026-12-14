@@ -1,0 +1,185 @@
+{
+  "schemaVersion": 1,
+  "family": "ai-register",
+  "meta": {
+    "orgName": "Fernbrook Health Data, Inc. (fictional)",
+    "preparedBy": "Fractional CISO (fictional)",
+    "scopeNote": "",
+    "asOf": "2026-12-12"
+  },
+  "settings": {
+    "criticalityScale": [
+      "low",
+      "moderate",
+      "high"
+    ],
+    "scaleVersion": "v1",
+    "cadenceDays": {
+      "high": 365,
+      "moderate": 730
+    },
+    "traceMaxHops": 2,
+    "evidenceGraceDays": 365,
+    "proposalStaleDays": 30
+  },
+  "systems": [
+    {
+      "id": "S-001",
+      "name": "Browser AI assistants used by sales",
+      "provider": "undisclosed",
+      "version": "unknown",
+      "family": "",
+      "baseModel": "",
+      "hosting": "saas",
+      "genAI": true,
+      "fineTuned": false,
+      "retrievalAugmented": false,
+      "vendorRef": "",
+      "arrangementRef": "",
+      "chainNote": "",
+      "provenance": "discovered",
+      "sanction": "unsanctioned",
+      "sanctionBy": "",
+      "sanctionOn": "",
+      "sanctionWhy": "",
+      "discoveredVia": "Questionnaire B18",
+      "discoveredOn": "2026-12-10"
+    },
+    {
+      "id": "S-002",
+      "name": "Care-summary model (fictional)",
+      "provider": "Model API provider (fictional)",
+      "version": "2026-11 (fictional)",
+      "family": "",
+      "baseModel": "",
+      "hosting": "saas",
+      "genAI": true,
+      "fineTuned": false,
+      "retrievalAugmented": true,
+      "vendorRef": "",
+      "arrangementRef": "",
+      "chainNote": "",
+      "provenance": "declared",
+      "sanction": "sanctioned",
+      "sanctionBy": "",
+      "sanctionOn": "",
+      "sanctionWhy": ""
+    }
+  ],
+  "deployments": [
+    {
+      "id": "D-001",
+      "systemRef": "S-002",
+      "entityRef": "Fernbrook Health Data, Inc. (fictional)",
+      "purpose": "Drafts visit summaries for clinicians",
+      "owner": "CTO (fictional)",
+      "autonomy": "recommends",
+      "autonomyDeclaredBy": "Fractional CISO (fictional)",
+      "autonomyDeclaredOn": "2026-12-12",
+      "declares": {},
+      "dataClasses": [
+        "PHI"
+      ],
+      "connectedResources": [],
+      "consequentialDecision": false,
+      "supports": "Production AWS account",
+      "addedOn": "2026-12-12",
+      "criticality": null,
+      "exposure": {
+        "NISTAML.01": {
+          "class": "NISTAML.01",
+          "name": "availability",
+          "concern": "an attacker degrading the service the deployment provides",
+          "because": "any deployment can be degraded by an attacker who can reach it",
+          "controls": [],
+          "references": []
+        },
+        "NISTAML.02": {
+          "class": "NISTAML.02",
+          "name": "integrity",
+          "concern": "an attacker causing the deployment to produce the output they choose",
+          "because": "any model's output can be steered by an attacker who can shape its input",
+          "controls": [],
+          "references": []
+        },
+        "NISTAML.03": {
+          "class": "NISTAML.03",
+          "name": "privacy",
+          "concern": "an attacker recovering data the deployment was trained on or has access to",
+          "because": "it handles PHI; retrieval puts organisation data in its context at run time",
+          "controls": [],
+          "references": []
+        },
+        "NISTAML.04": {
+          "class": "NISTAML.04",
+          "name": "misuse",
+          "concern": "an attacker using the deployment's own generative capability for their ends",
+          "because": "the deployment is generative, so its capability can be turned to an attacker's purpose",
+          "controls": [],
+          "references": []
+        },
+        "NISTAML.05": {
+          "class": "NISTAML.05",
+          "name": "supply-chain",
+          "concern": "compromise reaching the deployment through the model or its supply chain",
+          "because": "the model comes from Model API provider (fictional), so its provenance is somebody else's to assure",
+          "controls": [],
+          "references": []
+        }
+      },
+      "evidence": [],
+      "proposals": [],
+      "requirements": [],
+      "assessments": [],
+      "retired": null
+    }
+  ],
+  "history": [
+    {
+      "event": "system-added",
+      "target": "S-001",
+      "actor": "Fractional CISO (fictional)",
+      "ts": "2026-12-12T17:35:02+00:00",
+      "why": "undisclosed Browser AI assistants used by sales (unknown)"
+    },
+    {
+      "event": "system-discovered",
+      "target": "S-001",
+      "actor": "Fractional CISO (fictional)",
+      "ts": "2026-12-12T17:35:02+00:00",
+      "why": "Questionnaire B18",
+      "detail": {
+        "foundOn": "2026-12-10"
+      }
+    },
+    {
+      "event": "system-added",
+      "target": "S-002",
+      "actor": "Fractional CISO (fictional)",
+      "ts": "2026-12-12T17:35:02+00:00",
+      "why": "Model API provider (fictional) Care-summary model (fictional) (2026-11 (fictional))"
+    },
+    {
+      "event": "deployment-added",
+      "target": "D-001",
+      "actor": "Fractional CISO (fictional)",
+      "ts": "2026-12-12T17:35:02+00:00",
+      "why": "Drafts visit summaries for clinicians",
+      "detail": {
+        "systemRef": "S-002",
+        "autonomy": "recommends",
+        "owner": "CTO (fictional)"
+      }
+    },
+    {
+      "event": "exposure-mapped",
+      "target": "D-001",
+      "actor": "Fractional CISO (fictional)",
+      "ts": "2026-12-12T17:35:02+00:00",
+      "why": "NISTAML.01, NISTAML.02, NISTAML.03, NISTAML.04, NISTAML.05"
+    }
+  ],
+  "snapshots": [],
+  "createdAt": "2026-12-12T17:35:02+00:00",
+  "updatedAt": "2026-12-12T17:35:02+00:00"
+}

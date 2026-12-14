@@ -40,7 +40,7 @@ import argparse
 import html
 import json
 import re
-from datetime import date
+from datetime import datetime, timezone
 
 # Vendored alongside this file, for the same reason this file is vendored: a shipped
 # script must run from its own skill directory with no path surgery.
@@ -172,6 +172,12 @@ def apply_brand(path: str = "") -> None:
 
 
 # --- Small helpers ------------------------------------------------------------
+
+def utc_today() -> str:
+    """The UTC date, the fallback when an analysis carries no `today`. Never date.today(): the
+    base time is UTC across every engine (BL-298, decided 2026-12-14; tools/check-today-utc.py)."""
+    return datetime.now(timezone.utc).date().isoformat()
+
 
 def esc(s) -> str:
     """HTML-escape a scalar for a text slot, and REFUSE a container.
@@ -372,7 +378,7 @@ class Context:
         self.out_path = args.out
         self.offline = bool(getattr(args, "offline", False))
         self.meta = self.data.get("meta") or {}
-        self.today = self.data.get("today") or date.today().isoformat()
+        self.today = self.data.get("today") or utc_today()
         self.requirements = self.data.get("requirements") or []
         self.policies = self.data.get("policies") or []
         self.counts = self.data.get("stateCounts") or {}

@@ -46,17 +46,19 @@ permissions:
 
 jobs:
   floor:
-    # Pinned to 3.9 deliberately. A green run on a newer interpreter proves nothing about
-    # the floor we publish — that is the entire lesson of v0.1.4/v0.1.5. Raise this only
-    # together with FLOOR_MINOR in python-compat.sh and the Requirements section of README.md.
-    name: Python floor (3.9)
+    # Pinned to the declared floor deliberately. A green run on a different interpreter proves
+    # nothing about the floor we publish — that is the entire lesson of v0.1.4/v0.1.5. Change
+    # this only together with FLOOR_MINOR in python-compat.sh and the Requirements section of
+    # README.md. Raised from 3.9 to 3.15 (the latest stable release) on Darren's decision of
+    # 2026-12-13; ubuntu-latest had also stopped shipping a 3.9 build.
+    name: Python floor (3.15)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
 
       - uses: actions/setup-python@v7
         with:
-          python-version: '3.9'
+          python-version: '3.15'
 
       - name: Every shipped .py compiles on the floor
         run: ./skills/risk-register/evals/python-compat.sh "$(command -v python3)"
@@ -89,6 +91,20 @@ jobs:
       # success over a partial run — see its EXPECTED_CHECKS guard.
       - name: Crosswalk end-to-end, on the floor
         run: PY="$(command -v python3)" ./skills/nist-csf/evals/crosswalk-e2e.sh
+
+      # BL-300. The ISO 27001 SoA draft: catalogue ID and label only, applicability never
+      # inferred, never written over a started SoA.
+      - name: ISO 27001 Statement of Applicability draft, on the floor
+        run: PY="$(command -v python3)" ./skills/nist-csf/evals/soa-draft.sh
+
+      # The ISO 27001 management clauses (4 to 10): counts of records, never "met".
+      - name: ISO 27001 management clauses, on the floor
+        run: PY="$(command -v python3)" ./skills/nist-csf/evals/iso-clauses.sh
+
+      # CAC-TZ-1 (BL-298, decided 2026-12-14): every engine's default "today" is the UTC date.
+      # The TZ is picked at run time so local and UTC dates differ, whatever hour this runs.
+      - name: Every engine defaults to the UTC date, on the floor
+        run: python3 ./tools/check-today-utc.py
 
       - name: Board-safety suite, on the floor
         run: PY="$(command -v python3)" ./skills/risk-register/evals/board-safety.sh
@@ -152,6 +168,18 @@ jobs:
       # no shared constant between the writer's estimate and the checker's can fake.
       - name: Deck fit (board-pack), on the floor
         run: PY="$(command -v python3)" ./skills/board-pack/evals/deck-fit.sh
+
+      # BL-295. A diagnostic in its first weeks has most outcomes unrated, and three hops
+      # read "unrated" as "rated 0": the gap export, the risk import and the pack headline.
+      # One suite covers all three, because a fix at one hop the next hop undoes is no fix.
+      - name: An unrated outcome is not a gap (export, import, pack), on the floor
+        run: PY="$(command -v python3)" ./skills/board-pack/evals/unassessed-not-a-gap.sh
+
+      # BL-294. The short report (diagnostic / first 90 days): caps hold and say what they left
+      # out, every plan item cites a record the pack holds, unrated is never a gap, and the
+      # certification section carries no percentage and no "compliant".
+      - name: Short report (board-pack), on the floor
+        run: PY="$(command -v python3)" ./skills/board-pack/evals/short-report.sh
 
       # incident-materiality shipped in Phase C with three suites and none of them listed
       # here. The disclosure-clock suite is the one that matters most: the SEC window runs
@@ -526,7 +554,7 @@ jobs:
 
       # Needs no browser, so it belongs here rather than behind the `rendered` job's
       # Chrome/node gate. It builds its register with the real CLI and asserts through the
-      # renderers' own Context, so 3.9 is the interpreter that matters: this is the same
+      # renderers' own Context, so the floor is the interpreter that matters: this is the same
       # blind spot v0.1.4's 3.12-only construct lived in. The suite refuses to report
       # success over a partial run on its own — see its EXPECTED_CHECKS guard — rather
       # than relying on this job to notice, which is the lesson of the guard below.
@@ -598,7 +626,7 @@ jobs:
 
       - uses: actions/setup-python@v7
         with:
-          python-version: '3.9'
+          python-version: '3.15'
 
       - name: The guard's own self-test
         run: ./tools/check-versions.py --self-test

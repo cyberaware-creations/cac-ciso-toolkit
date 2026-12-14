@@ -1,0 +1,38 @@
+{
+  "guard": "skills/nist-csf/evals/iso-clauses.sh",
+  "forbids": "an ISO 27001 management-clause checklist that carries wording beyond the catalogue's ID and label, reports a register it never read as having nothing, or overwrites a checklist a person has started",
+  "note": "Enrolled at birth (2026-12-14). Mutations are made in the engine, never in the fixture, the catalogue or the clause-to-register mapping, because those are what the guard protects.",
+  "mutations": [
+    {
+      "half": "no-normative-text",
+      "why": "a cell is filled from something other than the catalogue's ID and CAC label, the path by which ISO wording would reach an exported file.",
+      "defeats": [
+        "every cell is a catalogue ID or label, a vocabulary word or phrase, an ID, or the disclaimer"
+      ],
+      "file": "skills/nist-csf/scripts/profile_analysis.py",
+      "find": "        rows.append([cid, ctl.get(\"label\") or \"\", _lens_status(c, cid, coarse), \";\".join(subs),\n",
+      "replace": "        rows.append([cid, (ctl.get(\"label\") or \"\") + \" (per the standard)\", _lens_status(c, cid, coarse), \";\".join(subs),\n"
+    },
+    {
+      "half": "not-checked-is-not-none",
+      "why": "a register the command was never given is reported as holding nothing, so a clause reads as unevidenced when nobody looked.",
+      "defeats": [
+        "a register that was not given says not checked (metrics, 9.1)",
+        "with no registers given, every mapped clause says not checked"
+      ],
+      "file": "skills/nist-csf/scripts/profile_analysis.py",
+      "find": "                    parts.append(f\"{skill}: not checked\")\n",
+      "replace": "                    parts.append(f\"{skill}: none recorded\")\n"
+    },
+    {
+      "half": "no-overwrite",
+      "why": "a regenerated checklist is written over one a person has already annotated, erasing their notes without a word.",
+      "defeats": [
+        "an existing --out file is refused and left as it was"
+      ],
+      "file": "skills/nist-csf/scripts/profile_analysis.py",
+      "find": "    if out and os.path.exists(out):\n",
+      "replace": "    if False:\n"
+    }
+  ]
+}

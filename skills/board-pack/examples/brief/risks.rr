@@ -1,0 +1,699 @@
+{
+  "schemaVersion": 2,
+  "meta": {
+    "clientName": "Fernbrook Health Data, Inc. (fictional)",
+    "assessor": "Fractional CISO (fictional)",
+    "scopeNote": "Diagnostic dry run, invented data",
+    "appetiteStatement": ""
+  },
+  "settings": {
+    "matrixSize": 5,
+    "appetite": "medium",
+    "currency": "USD",
+    "analysisMethodDefault": null,
+    "escalation": {
+      "sustainedWorseningSnapshots": 2,
+      "appetiteDwellDays": 180,
+      "bandCross": true,
+      "lapsedAcceptance": true,
+      "methodPrerequisites": true
+    }
+  },
+  "themes": [
+    {
+      "id": "gv",
+      "name": "Govern",
+      "description": "CSF 2.0 Govern (GV) Function — assigned automatically on gap import."
+    },
+    {
+      "id": "id",
+      "name": "Identify",
+      "description": "CSF 2.0 Identify (ID) Function — assigned automatically on gap import."
+    },
+    {
+      "id": "pr",
+      "name": "Protect",
+      "description": "CSF 2.0 Protect (PR) Function — assigned automatically on gap import."
+    },
+    {
+      "id": "de",
+      "name": "Detect",
+      "description": "CSF 2.0 Detect (DE) Function — assigned automatically on gap import."
+    },
+    {
+      "id": "rs",
+      "name": "Respond",
+      "description": "CSF 2.0 Respond (RS) Function — assigned automatically on gap import."
+    },
+    {
+      "id": "rc",
+      "name": "Recover",
+      "description": "CSF 2.0 Recover (RC) Function — assigned automatically on gap import."
+    }
+  ],
+  "risks": [
+    {
+      "id": "R-001",
+      "title": "GV.RM-02: Risk appetite and risk tolerance statements are established, communicated, and maintained",
+      "description": "CSF gap — Risk appetite and risk tolerance statements are established, communicated, and maintained",
+      "category": "GV",
+      "owner": "",
+      "inherent": {
+        "likelihood": 3,
+        "impact": 3
+      },
+      "response": {
+        "type": "mitigate",
+        "description": ""
+      },
+      "residual": {
+        "likelihood": 3,
+        "impact": 3
+      },
+      "status": "open",
+      "theme": "gv",
+      "csfSubcategoryId": "GV.RM-02",
+      "provisionalTitle": true,
+      "provisionalScore": true,
+      "notes": "CSF rating 0 → 2 (achievement, not a CSF Tier) · priority: medium · CSF gap: 0 → 2 on a 0-3 achievement scale · status: not-started · Determine and communicate risk appetite statements that convey expectations about the appropriate level of risk for the organization",
+      "acceptance": null,
+      "analysisMethod": null,
+      "references": [],
+      "scoreProvenance": null
+    },
+    {
+      "id": "R-002",
+      "title": "GV.SC-04: Suppliers are known and prioritized by criticality",
+      "description": "CSF gap — Suppliers are known and prioritized by criticality",
+      "category": "GV",
+      "owner": "",
+      "inherent": {
+        "likelihood": 3,
+        "impact": 3
+      },
+      "response": {
+        "type": "mitigate",
+        "description": ""
+      },
+      "residual": {
+        "likelihood": 3,
+        "impact": 3
+      },
+      "status": "open",
+      "theme": "gv",
+      "csfSubcategoryId": "GV.SC-04",
+      "provisionalTitle": true,
+      "provisionalScore": true,
+      "notes": "CSF rating 0 → 2 (achievement, not a CSF Tier) · priority: medium · CSF gap: 0 → 2 on a 0-3 achievement scale · status: not-started · Develop criteria for supplier criticality based on, for example, the sensitivity of data processed or possessed by suppliers, the degree of access to the organi",
+      "acceptance": null,
+      "analysisMethod": null,
+      "references": [],
+      "scoreProvenance": null
+    },
+    {
+      "id": "R-003",
+      "title": "DE.CM-01: Networks and network services are monitored to find potentially adverse events",
+      "description": "CSF gap — Networks and network services are monitored to find potentially adverse events",
+      "category": "DE",
+      "owner": "",
+      "inherent": {
+        "likelihood": 3,
+        "impact": 3
+      },
+      "response": {
+        "type": "mitigate",
+        "description": ""
+      },
+      "residual": {
+        "likelihood": 3,
+        "impact": 3
+      },
+      "status": "open",
+      "theme": "de",
+      "csfSubcategoryId": "DE.CM-01",
+      "provisionalTitle": true,
+      "provisionalScore": true,
+      "notes": "CSF rating 1 → 2 (achievement, not a CSF Tier) · priority: medium · CSF gap: 1 → 2 on a 0-3 achievement scale · status: not-started · Monitor DNS, BGP, and other network services for adverse events",
+      "acceptance": null,
+      "analysisMethod": null,
+      "references": [],
+      "scoreProvenance": null
+    },
+    {
+      "id": "R-004",
+      "title": "GV.OC-03: Legal, regulatory, and contractual requirements regarding cybersecurity - including privacy and civil liberties obligations…",
+      "description": "CSF gap — Legal, regulatory, and contractual requirements regarding cybersecurity - including privacy and civil liberties obligations - are understood and managed",
+      "category": "GV",
+      "owner": "",
+      "inherent": {
+        "likelihood": 3,
+        "impact": 3
+      },
+      "response": {
+        "type": "mitigate",
+        "description": ""
+      },
+      "residual": {
+        "likelihood": 3,
+        "impact": 3
+      },
+      "status": "open",
+      "theme": "gv",
+      "csfSubcategoryId": "GV.OC-03",
+      "provisionalTitle": true,
+      "provisionalScore": true,
+      "notes": "CSF rating 1 → 2 (achievement, not a CSF Tier) · priority: medium · CSF gap: 1 → 2 on a 0-3 achievement scale · status: not-started · Determine a process to track and manage legal and regulatory requirements regarding protection of individuals' information (e.g., Health Insurance Portability a",
+      "acceptance": null,
+      "analysisMethod": null,
+      "references": [],
+      "scoreProvenance": null
+    },
+    {
+      "id": "R-005",
+      "title": "GV.PO-01: Policy for managing cybersecurity risks is established based on organizational context, cybersecurity strategy, and priorities…",
+      "description": "CSF gap — Policy for managing cybersecurity risks is established based on organizational context, cybersecurity strategy, and priorities and is communicated and enforced",
+      "category": "GV",
+      "owner": "",
+      "inherent": {
+        "likelihood": 3,
+        "impact": 3
+      },
+      "response": {
+        "type": "mitigate",
+        "description": ""
+      },
+      "residual": {
+        "likelihood": 3,
+        "impact": 3
+      },
+      "status": "open",
+      "theme": "gv",
+      "csfSubcategoryId": "GV.PO-01",
+      "provisionalTitle": true,
+      "provisionalScore": true,
+      "notes": "CSF rating 1 → 2 (achievement, not a CSF Tier) · priority: medium · CSF gap: 1 → 2 on a 0-3 achievement scale · status: not-started · Create, disseminate, and maintain an understandable, usable risk management policy with statements of management intent, expectations, and direction",
+      "acceptance": null,
+      "analysisMethod": null,
+      "references": [],
+      "scoreProvenance": null
+    },
+    {
+      "id": "R-006",
+      "title": "ID.AM-01: Inventories of hardware managed by the organization are maintained",
+      "description": "CSF gap — Inventories of hardware managed by the organization are maintained",
+      "category": "ID",
+      "owner": "",
+      "inherent": {
+        "likelihood": 3,
+        "impact": 3
+      },
+      "response": {
+        "type": "mitigate",
+        "description": ""
+      },
+      "residual": {
+        "likelihood": 3,
+        "impact": 3
+      },
+      "status": "open",
+      "theme": "id",
+      "csfSubcategoryId": "ID.AM-01",
+      "provisionalTitle": true,
+      "provisionalScore": true,
+      "notes": "CSF rating 1 → 2 (achievement, not a CSF Tier) · priority: medium · CSF gap: 1 → 2 on a 0-3 achievement scale · status: not-started · Maintain inventories for all types of hardware, including IT, IoT, OT, and mobile devices",
+      "acceptance": null,
+      "analysisMethod": null,
+      "references": [],
+      "scoreProvenance": null
+    },
+    {
+      "id": "R-007",
+      "title": "ID.AM-02: Inventories of software, services, and systems managed by the organization are maintained",
+      "description": "CSF gap — Inventories of software, services, and systems managed by the organization are maintained",
+      "category": "ID",
+      "owner": "",
+      "inherent": {
+        "likelihood": 3,
+        "impact": 3
+      },
+      "response": {
+        "type": "mitigate",
+        "description": ""
+      },
+      "residual": {
+        "likelihood": 3,
+        "impact": 3
+      },
+      "status": "open",
+      "theme": "id",
+      "csfSubcategoryId": "ID.AM-02",
+      "provisionalTitle": true,
+      "provisionalScore": true,
+      "notes": "CSF rating 1 → 2 (achievement, not a CSF Tier) · priority: medium · CSF gap: 1 → 2 on a 0-3 achievement scale · status: not-started · Maintain inventories for all types of software and services, including commercial-off-the-shelf, open-source, custom applications, API services, and cloud-based",
+      "acceptance": null,
+      "analysisMethod": null,
+      "references": [],
+      "scoreProvenance": null
+    },
+    {
+      "id": "R-008",
+      "title": "MSP admin account without MFA",
+      "description": "If the MSP's shared admin credential is phished, then an attacker controls Okta and every app behind it",
+      "category": "PR",
+      "owner": "CTO (fictional)",
+      "inherent": {
+        "likelihood": 4,
+        "impact": 5
+      },
+      "response": {
+        "type": "mitigate",
+        "description": ""
+      },
+      "residual": {
+        "likelihood": 3,
+        "impact": 5
+      },
+      "status": "open",
+      "theme": "pr",
+      "csfSubcategoryId": "PR.AA-03",
+      "provisionalTitle": false,
+      "provisionalScore": false,
+      "notes": "CSF rating 1 → 2 (achievement, not a CSF Tier) · priority: medium · CSF gap: 1 → 2 on a 0-3 achievement scale · status: not-started · Require multifactor authentication",
+      "acceptance": null,
+      "analysisMethod": null,
+      "references": [],
+      "scoreProvenance": null,
+      "manager": "Bayline IT Services (fictional MSP)"
+    },
+    {
+      "id": "R-009",
+      "title": "PR.AA-05: Access permissions, entitlements, and authorizations are defined in a policy, managed, enforced, and reviewed, and incorporate…",
+      "description": "CSF gap — Access permissions, entitlements, and authorizations are defined in a policy, managed, enforced, and reviewed, and incorporate the principles of least privilege and separation of duties",
+      "category": "PR",
+      "owner": "",
+      "inherent": {
+        "likelihood": 3,
+        "impact": 3
+      },
+      "response": {
+        "type": "mitigate",
+        "description": ""
+      },
+      "residual": {
+        "likelihood": 3,
+        "impact": 3
+      },
+      "status": "open",
+      "theme": "pr",
+      "csfSubcategoryId": "PR.AA-05",
+      "provisionalTitle": true,
+      "provisionalScore": true,
+      "notes": "CSF rating 1 → 2 (achievement, not a CSF Tier) · priority: medium · CSF gap: 1 → 2 on a 0-3 achievement scale · status: not-started · Review logical and physical access privileges periodically and whenever someone changes roles or leaves the organization, and promptly rescind privileges that a",
+      "acceptance": null,
+      "analysisMethod": null,
+      "references": [],
+      "scoreProvenance": null
+    },
+    {
+      "id": "R-010",
+      "title": "Untested backups of the patient data store",
+      "description": "If production data is destroyed or encrypted, then clinics lose schedules and care-gap reports for days, and the BAA notice clock starts",
+      "category": "PR",
+      "owner": "CTO (fictional)",
+      "inherent": {
+        "likelihood": 3,
+        "impact": 5
+      },
+      "response": {
+        "type": "mitigate",
+        "description": ""
+      },
+      "residual": {
+        "likelihood": 3,
+        "impact": 5
+      },
+      "status": "open",
+      "theme": "pr",
+      "csfSubcategoryId": "PR.DS-11",
+      "provisionalTitle": false,
+      "provisionalScore": false,
+      "notes": "CSF rating 1 → 2 (achievement, not a CSF Tier) · priority: medium · CSF gap: 1 → 2 on a 0-3 achievement scale · status: not-started · Continuously back up critical data in near-real-time, and back up other data frequently at agreed-upon schedules",
+      "acceptance": null,
+      "analysisMethod": null,
+      "references": [],
+      "scoreProvenance": null
+    },
+    {
+      "id": "R-011",
+      "title": "RC.RP-01: The recovery portion of the incident response plan is executed once initiated from the incident response process",
+      "description": "CSF gap — The recovery portion of the incident response plan is executed once initiated from the incident response process",
+      "category": "RC",
+      "owner": "",
+      "inherent": {
+        "likelihood": 3,
+        "impact": 3
+      },
+      "response": {
+        "type": "mitigate",
+        "description": ""
+      },
+      "residual": {
+        "likelihood": 3,
+        "impact": 3
+      },
+      "status": "open",
+      "theme": "rc",
+      "csfSubcategoryId": "RC.RP-01",
+      "provisionalTitle": true,
+      "provisionalScore": true,
+      "notes": "CSF rating 1 → 2 (achievement, not a CSF Tier) · priority: medium · CSF gap: 1 → 2 on a 0-3 achievement scale · status: not-started · Begin recovery procedures during or after incident response processes",
+      "acceptance": null,
+      "analysisMethod": null,
+      "references": [],
+      "scoreProvenance": null
+    },
+    {
+      "id": "R-012",
+      "title": "No tested incident response capability",
+      "description": "If a breach occurs, then the 10-day customer notice in the BAAs is likely missed",
+      "category": "RS",
+      "owner": "CEO (fictional)",
+      "inherent": {
+        "likelihood": 3,
+        "impact": 4
+      },
+      "response": {
+        "type": "mitigate",
+        "description": ""
+      },
+      "residual": {
+        "likelihood": 3,
+        "impact": 4
+      },
+      "status": "open",
+      "theme": "rs",
+      "csfSubcategoryId": "RS.MA-01",
+      "provisionalTitle": false,
+      "provisionalScore": false,
+      "notes": "CSF rating 1 → 2 (achievement, not a CSF Tier) · priority: medium · CSF gap: 1 → 2 on a 0-3 achievement scale · status: not-started · Detection technologies automatically report confirmed incidents",
+      "acceptance": null,
+      "analysisMethod": null,
+      "references": [],
+      "scoreProvenance": null,
+      "manager": "CTO (fictional)"
+    }
+  ],
+  "history": [
+    {
+      "ts": "2026-12-12T17:35:02Z",
+      "actor": "Fractional CISO (fictional)",
+      "type": "register-created",
+      "field": "settings",
+      "to": "5x5 matrix, medium appetite",
+      "rationale": "Engagement start"
+    },
+    {
+      "ts": "2026-12-12T17:35:03Z",
+      "actor": "Fractional CISO (fictional)",
+      "type": "theme-changed",
+      "field": "themes",
+      "to": "gv,id,pr,de,rs,rc",
+      "rationale": "CSF Function themes defined automatically during gap import."
+    },
+    {
+      "ts": "2026-12-12T17:35:03Z",
+      "actor": "Fractional CISO (fictional)",
+      "type": "import-merged",
+      "rationale": "12 added, 0 updated from gaps.csv"
+    },
+    {
+      "ts": "2026-12-12T17:35:03Z",
+      "actor": "Fractional CISO (fictional)",
+      "type": "risk-updated",
+      "riskId": "R-010",
+      "field": "title",
+      "from": "PR.DS-11: Backups of data are created, protected, maintained, and tested",
+      "to": "Untested backups of the patient data store",
+      "rationale": "Incident readiness interview; PR.DS-11 rated 1"
+    },
+    {
+      "ts": "2026-12-12T17:35:03Z",
+      "actor": "Fractional CISO (fictional)",
+      "type": "risk-updated",
+      "riskId": "R-010",
+      "field": "description",
+      "from": "CSF gap — Backups of data are created, protected, maintained, and tested",
+      "to": "If production data is destroyed or encrypted, then clinics lose schedules and…",
+      "rationale": "Incident readiness interview; PR.DS-11 rated 1"
+    },
+    {
+      "ts": "2026-12-12T17:35:03Z",
+      "actor": "Fractional CISO (fictional)",
+      "type": "risk-updated",
+      "riskId": "R-010",
+      "field": "provisionalTitle",
+      "from": true,
+      "to": false,
+      "rationale": "Incident readiness interview; PR.DS-11 rated 1"
+    },
+    {
+      "ts": "2026-12-12T17:35:03Z",
+      "actor": "Fractional CISO (fictional)",
+      "type": "risk-updated",
+      "riskId": "R-010",
+      "field": "owner",
+      "from": "",
+      "to": "CTO (fictional)",
+      "rationale": "No restore ever tested"
+    },
+    {
+      "ts": "2026-12-12T17:35:03Z",
+      "actor": "Fractional CISO (fictional)",
+      "type": "score-changed",
+      "riskId": "R-010",
+      "field": "inherent",
+      "from": {
+        "likelihood": 3,
+        "impact": 3
+      },
+      "to": {
+        "likelihood": 3,
+        "impact": 5
+      },
+      "rationale": "No restore ever tested"
+    },
+    {
+      "ts": "2026-12-12T17:35:03Z",
+      "actor": "Fractional CISO (fictional)",
+      "type": "score-changed",
+      "riskId": "R-010",
+      "field": "residual",
+      "from": {
+        "likelihood": 3,
+        "impact": 3
+      },
+      "to": {
+        "likelihood": 3,
+        "impact": 5
+      },
+      "rationale": "No restore ever tested"
+    },
+    {
+      "ts": "2026-12-12T17:35:03Z",
+      "actor": "Fractional CISO (fictional)",
+      "type": "risk-updated",
+      "riskId": "R-010",
+      "field": "provisionalScore",
+      "from": true,
+      "to": false,
+      "rationale": "No restore ever tested"
+    },
+    {
+      "ts": "2026-12-12T17:35:03Z",
+      "actor": "Fractional CISO (fictional)",
+      "type": "risk-updated",
+      "riskId": "R-012",
+      "field": "title",
+      "from": "RS.MA-01: The incident response plan is executed in coordination with relevant…",
+      "to": "No tested incident response capability",
+      "rationale": "Incident readiness interview; RS.MA-01 rated 1"
+    },
+    {
+      "ts": "2026-12-12T17:35:03Z",
+      "actor": "Fractional CISO (fictional)",
+      "type": "risk-updated",
+      "riskId": "R-012",
+      "field": "description",
+      "from": "CSF gap — The incident response plan is executed in coordination with relevant…",
+      "to": "If a breach occurs, then the 10-day customer notice in the BAAs is likely missed",
+      "rationale": "Incident readiness interview; RS.MA-01 rated 1"
+    },
+    {
+      "ts": "2026-12-12T17:35:03Z",
+      "actor": "Fractional CISO (fictional)",
+      "type": "risk-updated",
+      "riskId": "R-012",
+      "field": "provisionalTitle",
+      "from": true,
+      "to": false,
+      "rationale": "Incident readiness interview; RS.MA-01 rated 1"
+    },
+    {
+      "ts": "2026-12-12T17:35:03Z",
+      "actor": "Fractional CISO (fictional)",
+      "type": "risk-updated",
+      "riskId": "R-012",
+      "field": "owner",
+      "from": "",
+      "to": "CEO (fictional)",
+      "rationale": "2024 template plan, never tested, no retainer"
+    },
+    {
+      "ts": "2026-12-12T17:35:03Z",
+      "actor": "Fractional CISO (fictional)",
+      "type": "risk-updated",
+      "riskId": "R-012",
+      "field": "manager",
+      "from": "",
+      "to": "CTO (fictional)",
+      "rationale": "2024 template plan, never tested, no retainer"
+    },
+    {
+      "ts": "2026-12-12T17:35:03Z",
+      "actor": "Fractional CISO (fictional)",
+      "type": "score-changed",
+      "riskId": "R-012",
+      "field": "inherent",
+      "from": {
+        "likelihood": 3,
+        "impact": 3
+      },
+      "to": {
+        "likelihood": 3,
+        "impact": 4
+      },
+      "rationale": "2024 template plan, never tested, no retainer"
+    },
+    {
+      "ts": "2026-12-12T17:35:03Z",
+      "actor": "Fractional CISO (fictional)",
+      "type": "score-changed",
+      "riskId": "R-012",
+      "field": "residual",
+      "from": {
+        "likelihood": 3,
+        "impact": 3
+      },
+      "to": {
+        "likelihood": 3,
+        "impact": 4
+      },
+      "rationale": "2024 template plan, never tested, no retainer"
+    },
+    {
+      "ts": "2026-12-12T17:35:03Z",
+      "actor": "Fractional CISO (fictional)",
+      "type": "risk-updated",
+      "riskId": "R-012",
+      "field": "provisionalScore",
+      "from": true,
+      "to": false,
+      "rationale": "2024 template plan, never tested, no retainer"
+    },
+    {
+      "ts": "2026-12-12T17:35:03Z",
+      "actor": "Fractional CISO (fictional)",
+      "type": "risk-updated",
+      "riskId": "R-008",
+      "field": "title",
+      "from": "PR.AA-03: Users, services, and hardware are authenticated",
+      "to": "MSP admin account without MFA",
+      "rationale": "IT/MSP interview; PR.AA-03 rated 1; exception X-001 compensates partly"
+    },
+    {
+      "ts": "2026-12-12T17:35:03Z",
+      "actor": "Fractional CISO (fictional)",
+      "type": "risk-updated",
+      "riskId": "R-008",
+      "field": "description",
+      "from": "CSF gap — Users, services, and hardware are authenticated",
+      "to": "If the MSP's shared admin credential is phished, then an attacker controls…",
+      "rationale": "IT/MSP interview; PR.AA-03 rated 1; exception X-001 compensates partly"
+    },
+    {
+      "ts": "2026-12-12T17:35:03Z",
+      "actor": "Fractional CISO (fictional)",
+      "type": "risk-updated",
+      "riskId": "R-008",
+      "field": "provisionalTitle",
+      "from": true,
+      "to": false,
+      "rationale": "IT/MSP interview; PR.AA-03 rated 1; exception X-001 compensates partly"
+    },
+    {
+      "ts": "2026-12-12T17:35:03Z",
+      "actor": "Fractional CISO (fictional)",
+      "type": "risk-updated",
+      "riskId": "R-008",
+      "field": "owner",
+      "from": "",
+      "to": "CTO (fictional)",
+      "rationale": "IP restriction lowers likelihood only"
+    },
+    {
+      "ts": "2026-12-12T17:35:03Z",
+      "actor": "Fractional CISO (fictional)",
+      "type": "risk-updated",
+      "riskId": "R-008",
+      "field": "manager",
+      "from": "",
+      "to": "Bayline IT Services (fictional MSP)",
+      "rationale": "IP restriction lowers likelihood only"
+    },
+    {
+      "ts": "2026-12-12T17:35:03Z",
+      "actor": "Fractional CISO (fictional)",
+      "type": "score-changed",
+      "riskId": "R-008",
+      "field": "inherent",
+      "from": {
+        "likelihood": 3,
+        "impact": 3
+      },
+      "to": {
+        "likelihood": 4,
+        "impact": 5
+      },
+      "rationale": "IP restriction lowers likelihood only"
+    },
+    {
+      "ts": "2026-12-12T17:35:03Z",
+      "actor": "Fractional CISO (fictional)",
+      "type": "score-changed",
+      "riskId": "R-008",
+      "field": "residual",
+      "from": {
+        "likelihood": 3,
+        "impact": 3
+      },
+      "to": {
+        "likelihood": 3,
+        "impact": 5
+      },
+      "rationale": "IP restriction lowers likelihood only"
+    },
+    {
+      "ts": "2026-12-12T17:35:03Z",
+      "actor": "Fractional CISO (fictional)",
+      "type": "risk-updated",
+      "riskId": "R-008",
+      "field": "provisionalScore",
+      "from": true,
+      "to": false,
+      "rationale": "IP restriction lowers likelihood only"
+    }
+  ],
+  "snapshots": [],
+  "createdAt": "2026-12-12T17:35:02Z",
+  "updatedAt": "2026-12-12T17:35:03Z"
+}

@@ -1,0 +1,37 @@
+{
+  "guard": "skills/nist-csf/evals/soa-draft.sh",
+  "forbids": "an ISO 27001 Statement of Applicability draft that carries wording beyond the catalogue's own ID and label, infers applicability, or overwrites a SoA a person has started",
+  "note": "Enrolled at birth (BL-300). Every mutation is made in the engine, never in the fixture or the catalogue, because the catalogue's licence guard already owns the catalogue and the fixture is what this guard protects.",
+  "mutations": [
+    {
+      "half": "no-normative-text",
+      "why": "a cell is filled from something other than the catalogue's ID and CAC label, which is exactly the path by which ISO wording would reach an exported file.",
+      "defeats": [
+        "every cell is a catalogue ID or label, a vocabulary word, a CSF ID or an intake ID"
+      ],
+      "file": "skills/nist-csf/scripts/profile_analysis.py",
+      "find": "        rows.append([cid, ctl.get(\"label\") or \"\", \"\", \"\", status, \";\".join(subs), \";\".join(intake),\n",
+      "replace": "        rows.append([cid, (ctl.get(\"label\") or \"\") + \" (per the standard)\", \"\", \"\", status, \";\".join(subs), \";\".join(intake),\n"
+    },
+    {
+      "half": "applicability-blank",
+      "why": "applicability is inferred from the CSF evidence, so a banded control reads as applicable in a document an auditor treats as the organisation's own decision.",
+      "defeats": [
+        "applicable and justification are blank on all 93 rows"
+      ],
+      "file": "skills/nist-csf/scripts/profile_analysis.py",
+      "find": "        rows.append([cid, ctl.get(\"label\") or \"\", \"\", \"\", status, \";\".join(subs), \";\".join(intake),\n",
+      "replace": "        rows.append([cid, ctl.get(\"label\") or \"\", \"yes\" if subs else \"\", \"\", status, \";\".join(subs), \";\".join(intake),\n"
+    },
+    {
+      "half": "no-overwrite",
+      "why": "a regenerated draft is written over one a person has already filled in, erasing their applicability decisions without a word.",
+      "defeats": [
+        "an existing --out file is refused and left as it was"
+      ],
+      "file": "skills/nist-csf/scripts/profile_analysis.py",
+      "find": "    if out and os.path.exists(out):\n",
+      "replace": "    if False:\n"
+    }
+  ]
+}

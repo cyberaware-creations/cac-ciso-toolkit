@@ -256,6 +256,51 @@ python3 scripts/profile_analysis.py analyze acme.csfp --crosswalk iso-27001-2022
 python3 renderers/render_crosswalk.py --in analysis.json --out crosswalk.html
 ```
 
+**ISO 27001 Statement of Applicability draft.** `crosswalk soa` writes the skeleton an ISO 27001
+auditor reads first: one CSV row per Annex A control (93; the ISMS clauses 4 to 10 are not SoA
+rows), in catalogue order.
+
+```bash
+python3 scripts/profile_analysis.py crosswalk soa acme.csfp --lens iso-27001-2022 --out soa.csv
+```
+
+| Column | What it holds |
+|---|---|
+| `controlId`, `cacLabel` | The catalogue's ID and our paraphrase. No ISO text, ever |
+| `applicable`, `justification` | **Blank on every row.** A person decides them; `--applicable` and `--justification` are refused |
+| `evidenceStatus` | The lens's own band (`strong` · `moderate` · `weak` · `minimal`), `withheld` where the lens suppressed one, `not yet rated`, or `... assess directly` where CSF does not reach the control |
+| `csfSubcategories` | The CSF outcomes mapped to the control |
+| `intakeSources` | The intake records the rated outcomes were confirmed from |
+| `basis` | The not-an-audit disclaimer, on every row, so it travels with any copy of the file |
+
+It is read-only, ISO 27001 only (no other lens has a SoA), and it refuses to write over an existing
+file, because a SoA draft is where someone records applicability decisions. ISMS clauses 4 to 10
+are not rows: they are mandatory, so an applicability column means nothing for them; their
+readiness is in `crosswalk coverage`. Without `--out` the CSV goes to stdout and the summary to
+stderr.
+
+**ISO 27001 management clauses (4 to 10).** The other half of a certification, and the first thing
+an ISO conversation walks through. `crosswalk clauses` writes one row per clause (26) beside the
+SoA draft:
+
+```bash
+python3 scripts/profile_analysis.py crosswalk clauses acme.csfp --lens iso-27001-2022 --out clauses.csv \
+    --risk risks.rr --policy policies.pol --exceptions exceptions.exc --metrics metrics.mtr \
+    --vendor vendors.vnd --context context.biz
+```
+
+Each row carries the lens's evidence status and mapped CSF outcomes, as the SoA does, plus
+`toolkitRecords`: which register would hold records bearing on the clause, and **how many it
+holds** ("risk-register: 12 risks"). A register you did not pass reads "not checked", never "none
+recorded". A clause no register holds (ISMS scope, internal audit, management review and others)
+reads "no toolkit record: evidence directly". Which register bears on which clause is CAC's own
+judgment, kept in `references/iso-27001-clause-records.json`. **A count of records is never a
+judgment that a clause is fulfilled** — say so when you present it. Read-only, never overwrites,
+guarded by `evals/iso-clauses.sh`. Guarded by
+`evals/soa-draft.sh`. Tell the user what the summary says: the draft is derived from the CSF
+assessment and is not an audit, and the labels are paraphrases to read beside their own copy of
+the standard.
+
 | Lens | `--lens` | Mapping authority | Labels |
 |---|---|---|---|
 | ISO/IEC 27001:2022 | `iso-27001-2022` | `mixed-third-party` | ours |
@@ -361,6 +406,12 @@ date will still be there next quarter.
 python3 scripts/profile_analysis.py export-gaps acme.csfp --out gaps.csv
 python3 ../risk-register/scripts/score_register.py import-gaps gaps.csv --into acme.rr
 ```
+
+**Only rated gaps are exported by default.** A Subcategory nobody has rated is not yet assessed — it is
+not rated 0 and it is not a gap — so `export-gaps` leaves it out and says how many it left out. Pass
+`--include-unassessed` to list those rows too: they carry an **empty** `current_tier`, never 0, and
+`import-gaps` skips and counts them rather than writing a risk nobody has looked at (BL-295). A part-done
+assessment is the normal state of a diagnostic's first weeks; 14 of 106 rated exports 12 gaps, not 104.
 
 Dedupes on `csfSubcategoryId`, so re-exporting after a review updates the matching risks rather than
 duplicating them. Note that the CSV contract names its rating columns `current_tier`/`target_tier`

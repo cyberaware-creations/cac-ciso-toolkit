@@ -189,6 +189,18 @@ def resolve_brand(value, base: str) -> dict:
 
 # --- The manifest -------------------------------------------------------------
 
+# BL-294. The short report's modes set its title and nothing else: the content rules are
+# identical, because a diagnostic for a client and a 90-day plan for a new employer are the
+# same evidence read for a different reader.
+BRIEF_MODES = ("diagnostic", "new-role")
+
+# Certification targets the brief can name. Only one has a CSF crosswalk lens today; the rest
+# print a single line saying readiness must be assessed directly against the standard.
+# `800-53-r5` is deliberately NOT offered as a CMMC lens — related, never readiness.
+CERT_FRAMEWORKS = ("iso-27001-2022", "soc2", "hitrust", "cmmc-l2", "iso-42001", "other")
+CERT_LENS = {"iso-27001-2022": "iso-27001-2022"}
+
+
 def load_manifest(path: str) -> dict:
     """Read and check the manifest. Paths inside it resolve relative to its own directory.
 
@@ -234,6 +246,25 @@ def load_manifest(path: str) -> dict:
     # safe direction and the one §2.2 requires.
     if raw.get("context"):
         raw["contextPath"] = os.path.normpath(os.path.join(base, raw["context"]))
+    # BL-294: the short report. All three keys are optional and inert for the full pack —
+    # a manifest without `mode` assembles byte-for-byte as before.
+    mode = raw.get("mode")
+    if mode is not None and mode not in BRIEF_MODES:
+        raise Refusal(f"mode must be one of {', '.join(BRIEF_MODES)}; got {mode!r}")
+    certs = raw.get("certifications")
+    if certs is not None:
+        if not isinstance(certs, list):
+            raise Refusal("certifications must be a list of objects")
+        for i, c in enumerate(certs):
+            if not isinstance(c, dict) or c.get("framework") not in CERT_FRAMEWORKS:
+                raise Refusal(f"certifications[{i}].framework must be one of "
+                              f"{', '.join(CERT_FRAMEWORKS)}")
+            for key in ("target", "source"):
+                if not str(c.get(key) or "").strip():
+                    raise Refusal(f"certifications[{i}] has no {key!r}. A certification target "
+                                  f"is a commitment somebody made to somebody; record who.")
+    if raw.get("plan"):
+        raw["planPath"] = os.path.normpath(os.path.join(base, raw["plan"]))
     raw["brand"] = resolve_brand(raw.get("brand"), base)
     raw["audience"] = audience
     raw["manifestDir"] = base
@@ -1317,6 +1348,111 @@ def _incident_escalations(a):
 CONFLICT_KEYS = ("battery", "flag", "sentence")
 
 
+def _citable_ids(name: str, a: dict) -> list:
+    """Identifiers a short-report plan item may cite, as the producer recorded them.
+
+    A posture outcome is citable only once RATED below its Target — an unrated outcome is
+    not a finding (BL-295), so a plan may not cite it as one. Every other producer's records
+    are cited by their own `id`, from any top-level list of records it returns.
+    """
+    if name == "posture":
+        return [g["subcategoryId"] for g in a.get("gaps") or []
+                if g.get("current") is not None and g.get("subcategoryId")]
+    ids = []
+    for value in a.values():
+        if isinstance(value, list):
+            ids += [r["id"] for r in value
+                    if isinstance(r, dict) and isinstance(r.get("id"), str) and r["id"]]
+    return ids
+
+
+def certification_readiness(manifest: dict, skills_root: str) -> tuple:
+    """(rows, citable control ids, notes) for the manifest's certification targets.
+
+    Each count is READ from `nist-csf crosswalk coverage --json`, the lens that already exists,
+    and its disclaimer is carried verbatim. No percentage is formed and no target is called
+    met: a crosswalk is derived from a CSF assessment, never an audit (see the lens's own
+    disclaimer). A framework with no lens gets no figures at all.
+    """
+    import subprocess
+    rows, ids, notes = [], set(), []
+    store = next((e.get("storePath") for e in manifest["sections"]
+                  if e["section"] == "posture"), None)
+    for cert in (manifest.get("certifications") or [])[:2]:
+        row = {"framework": cert["framework"], "target": cert["target"],
+               "source": cert["source"], "lens": CERT_LENS.get(cert["framework"])}
+        if row["lens"] and store:
+            script = os.path.join(skills_root, "nist-csf", "scripts", "profile_analysis.py")
+            proc = subprocess.run([sys.executable, script, "crosswalk", "coverage", store,
+                                   "--lens", row["lens"], "--json"],
+                                  capture_output=True, text=True, timeout=120)
+            try:
+                cov = json.loads(proc.stdout) if proc.returncode == 0 else None
+            except json.JSONDecodeError:
+                cov = None
+            if cov is None:
+                notes.append(f"the {row['lens']} crosswalk could not be read, so the "
+                             f"{cert['framework']} target carries no readiness counts")
+                row["lens"] = None
+            else:
+                controls = cov.get("controls") or []
+                comp = cov.get("completeness") or {}
+                outside = list(comp.get("controlsOutsideCSF") or [])
+                every = [c.get("controlId") for c in controls] + outside
+                row.update({
+                    "frameworkName": cov.get("frameworkName"),
+                    "controlsTotal": comp.get("controlsTotal"),
+                    "banded": sum(1 for c in controls if not c.get("bandSuppressed")
+                                  and c.get("band") not in ("unknown", "insufficient")),
+                    "withheld": sum(1 for c in controls if c.get("bandSuppressed")),
+                    "noRatingYet": sum(1 for c in controls if not c.get("bandSuppressed")
+                                       and c.get("band") == "unknown"),
+                    "outsideCSF": len(outside),
+                    "categoryOnly": len(comp.get("controlsCategoryOnly") or []),
+                    "managementClauses": sum(1 for i in every
+                                             if str(i or "").startswith("Clause")),
+                    "disclaimer": cov.get("disclaimer") or "",
+                })
+                ids.update(i for i in every if i)
+        elif row["lens"]:
+            notes.append(f"the {cert['framework']} target has a crosswalk lens but the pack "
+                         f"has no posture store to read it from")
+            row["lens"] = None
+        rows.append(row)
+    if len(manifest.get("certifications") or []) > 2:
+        notes.append("the short report shows at most two certification targets; the manifest "
+                     "declares %d" % len(manifest["certifications"]))
+    return rows, ids, notes
+
+
+def conflict_headline(c: dict) -> str:
+    """One clause saying which way a conflict runs, for the provenance note and both renderers.
+
+    BL-296. There used to be one template, written for incident-materiality — "N records are
+    tracked against <regime> while the profile declares <flag> does not apply. The clocks were
+    computed anyway." A posture conflict has no regime and no clock: it is an assessment LENS
+    the profile and the Profile disagree about, and it runs in one of two directions. Fed a
+    posture conflict, the template swapped the battery in for the regime and stated the
+    disagreement backwards — it said the profile declared AI does not apply when the profile
+    had declared AI in use. A board told the opposite of the declaration it is meant to resolve
+    cannot resolve it.
+
+    So the wording follows what the producer says the conflict IS. A regime conflict keeps the
+    incident wording. A lens conflict is worded from the producer's `direction`. One with
+    neither is stated as a disagreement and nothing more, rather than guessed into a direction.
+    """
+    regime = c.get("regime")
+    battery, flag = c.get("battery") or "", c.get("flag") or ""
+    if regime:
+        return f"tracked against {regime} while the profile declares {regime} does not apply"
+    direction = c.get("direction")
+    if direction == "declared-in-use-not-applied":
+        return f"{flag} declared in use, overlay not applied ({battery})"
+    if direction == "declared-not-in-use-applied":
+        return f"{flag} declared not in use, overlay applied ({battery})"
+    return f"the profile and the {c.get('section') or 'section'} disagree about {battery}"
+
+
 def _incident_conflicts(a):
     """Applicability conflicts incident-materiality reported, per incident.
 
@@ -1347,8 +1483,19 @@ def _posture_headline(a):
     # that is fully met -- so a gap count is not a severity and must not be
     # coloured as one. See skills/nist-csf/assets/brand.md.
     completeness = (a.get("completeness") or {}).get("overall") or {}
-    return [("outcomes short of target", len(a.get("gaps") or [])),
-            ("outcomes assessed", completeness.get("assessed"))]
+    # BL-295. `gaps` ranks distance to Target with an unrated outcome counted from 0, which
+    # is right for a working view and wrong for a headline: a 14-of-106 diagnostic read
+    # "104 outcomes short of target" when 12 were. A gap is a RATED outcome below its Target.
+    # The unrated are a different fact, and a board reading a first-month diagnostic needs
+    # both, so they are stated beside it rather than folded in or dropped.
+    # Both read from the producer, which states them; the pack computes nothing.
+    summary = a.get("gapSummary") or {}
+    rated_gaps = summary.get("belowTarget")
+    not_assessed = completeness.get("notAssessed")
+    assessed = completeness.get("assessed")
+    return [("outcomes short of target", rated_gaps),
+            ("outcomes assessed", assessed),
+            ("outcomes not yet assessed", not_assessed)]
 
 
 def _risk_headline(a):
@@ -1696,6 +1843,7 @@ def headline_counts(manifest: dict, sections: list, skills_root: str) -> dict:
     """
     figures, charts, escalations, unavailable = [], [], [], []
     conflicts = []
+    citable, over_appetite = set(), []
     stores = {e["section"]: e.get("storePath") for e in manifest["sections"]}
 
     # The applicability profile, exported once for the whole pass. Once, because the
@@ -1758,6 +1906,13 @@ def headline_counts(manifest: dict, sections: list, skills_root: str) -> dict:
         if analysis is None:
             unavailable.append(reason)
             continue
+
+        # BL-294: what a short-report plan item may cite. Read from the producer's own
+        # records; nothing is computed, and only the identifiers travel.
+        citable.update(_citable_ids(name, analysis))
+        if name == "risk":
+            over_appetite = [r["id"] for r in analysis.get("risks") or []
+                             if r.get("overAppetite") and r.get("id")]
 
         for esc in PRODUCERS[name].get("escalations", lambda _a: [])(analysis):
             # A record missing a contract key cannot be rendered without the renderer
@@ -1840,24 +1995,27 @@ def headline_counts(manifest: dict, sections: list, skills_root: str) -> dict:
     # reader needs to act on it, and it is stated FIRST because it outranks the accounting
     # of which sections read a profile.
     if conflicts:
-        regimes = sorted({c.get("regime") or c["battery"] for c in conflicts})
-        flags = sorted({c["flag"] for c in conflicts})
+        for c in conflicts:
+            c["headline"] = conflict_headline(c)
+        clauses = sorted({c["headline"] for c in conflicts})
+        n = len(conflicts)
+        clocked = any(c.get("regime") for c in conflicts)
         unavailable.insert(0, (
-            "the applicability profile and this pack's own records DISAGREE about %s: %d "
-            "record%s %s tracked against %s while the profile declares %s does not apply. "
-            "The clocks were computed anyway and the sections below still describe them. "
-            "Resolve this in the profile or in the records before this pack is relied on."
-            % (", ".join(regimes), len(conflicts), "" if len(conflicts) == 1 else "s",
-               "is" if len(conflicts) == 1 else "are", ", ".join(regimes),
-               ", ".join(flags))))
+            "the applicability profile and this pack's own records DISAGREE (%d conflict%s): "
+            "%s. %sResolve this in the profile or in the records before this pack is relied on."
+            % (n, "" if n == 1 else "s", "; ".join(clauses),
+               "The clocks were computed anyway and the sections below still describe them. "
+               if clocked else "")))
     if context_tmp:
         try:
             os.unlink(context_tmp)
         except OSError:
             pass
+    citable.update(e.get("subjectRef") for e in escalations if e.get("subjectRef"))
     return {"figures": figures, "charts": charts, "escalations": escalations,
             "conflicts": conflicts,
-            "unavailable": unavailable, "profileVersion": profile_version}
+            "unavailable": unavailable, "profileVersion": profile_version,
+            "citable": sorted(citable), "overAppetite": over_appetite}
 
 
 def assemble(manifest: dict, skills_root: str = None, with_stores: bool = True) -> dict:
@@ -1970,6 +2128,22 @@ def assemble(manifest: dict, skills_root: str = None, with_stores: bool = True) 
     # does and here it is. A renderer that ignores the key loses nothing it used to show.
     if rollup.get("conflicts"):
         doc["contextConflicts"] = rollup["conflicts"]
+    # BL-294. The short report's inputs, present only when the manifest asks for one, on the
+    # same additive rule: a pack without `mode` is the model it always was.
+    if manifest.get("mode"):
+        certs, cert_ids, cert_notes = (certification_readiness(manifest, skills_root)
+                                       if with_stores else ([], set(), []))
+        plan = None
+        if manifest.get("planPath"):
+            plan = _read_json(manifest["planPath"], "plan sidecar")
+        doc["brief"] = {
+            "mode": manifest["mode"],
+            "certifications": certs,
+            "citable": sorted(set(rollup.get("citable") or []) | cert_ids),
+            "overAppetite": rollup.get("overAppetite") or [],
+            "plan": plan,
+            "notes": cert_notes,
+        }
     return doc
 
 
@@ -2671,10 +2845,31 @@ def _cmd_self_test(_args):
             ok(analysis is not None, f"the posture adapter runs its producer ({reason})")
             if analysis is not None:
                 labels = [lbl for lbl, val in _posture_headline(analysis) if val is not None]
-                eq(labels, ["outcomes short of target", "outcomes assessed"],
-                   "and reads both figures the producer computed")
+                eq(labels, ["outcomes short of target", "outcomes assessed",
+                            "outcomes not yet assessed"],
+                   "and reads the three figures the producer computed")
+                # BL-295: an unrated outcome is not a gap. Synthetic, so the arithmetic is
+                # pinned independently of whatever the example profile happens to hold.
+                _syn = {"gaps": [{"current": None}] * 92 + [{"current": 0}] * 12,
+                        "gapSummary": {"belowTarget": 12, "unassessedTargeted": 92},
+                        "completeness": {"overall": {"inScope": 106, "assessed": 14,
+                                                     "notAssessed": 92}}}
+                eq([v for _l, v in _posture_headline(_syn)], [12, 14, 92],
+                   "14 of 106 rated: 12 short of target among assessed, 92 not yet assessed "
+                   "— read from the producer, not counted from its gap list")
         else:
             ok(False, "the nist-csf example profile is missing; the adapter went untested")
+        # BL-296: a conflict is worded by what it is, in both posture directions.
+        eq([conflict_headline(c) for c in (
+                {"battery": "sec-1.05", "flag": "listedEntity", "regime": "sec-1.05"},
+                {"battery": "ai-overlay", "flag": "aiInUse",
+                 "direction": "declared-in-use-not-applied"},
+                {"battery": "ai-overlay", "flag": "aiInUse",
+                 "direction": "declared-not-in-use-applied"})],
+           ["tracked against sec-1.05 while the profile declares sec-1.05 does not apply",
+            "aiInUse declared in use, overlay not applied (ai-overlay)",
+            "aiInUse declared not in use, overlay applied (ai-overlay)"],
+           "conflicts are worded by direction, never by the incident template alone")
 
         # --- the figures each adapter draws --------------------------------------
         eq(sorted(k for k, v in PRODUCERS.items() if "figures" in v), sorted(SECTION_KEYS),

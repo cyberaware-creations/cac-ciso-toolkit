@@ -114,6 +114,11 @@ None of these stop a pack from assembling. All of them appear in the pack.
   through-line and its own slide before the through-line, because a reader must meet it before
   the sentence they will remember. The pack takes no side: choosing one would mean overruling
   either the organisation's declaration or its own records.
+  Two kinds arrive, and each is worded by what it is (`conflict_headline`, BL-296). A **regime**
+  conflict (incident) reads "tracked against X while the profile declares X does not apply" and
+  carries the "clocks were computed anyway" line. A **lens** conflict (posture) has no regime and
+  no clock; it is worded from the producer's `direction` — "aiInUse declared in use, overlay not
+  applied", or the reverse. Each carried conflict gains a `headline` field holding that clause.
 
 ## What the assembler will not do
 

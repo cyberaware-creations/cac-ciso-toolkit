@@ -21,6 +21,90 @@ Versions are `MAJOR.MINOR.PATCH`. `0.13.0`–`0.15.0` never existed; the version
 
 ---
 
+## v0.126.0 — 2026-12-13
+
+**Toolkit maturation weekend — an unrated outcome is no longer a gap, the short report, and an
+ISO 27001 Statement of Applicability draft.** Stacked on v0.125.0 (PR #181). Every example and
+fixture in this release is fictional (Fernbrook Health Data, Inc.).
+
+### Fixed
+
+- **BL-295 — an outcome nobody has rated is not a gap.** `nist-csf export-gaps` writes rated gaps
+  only by default; `--include-unassessed` adds unrated rows with an **empty** `current_tier`, never
+  0. `risk-register import-gaps` skips and counts unrated rows (including the pre-fix
+  `CSF gap: unassessed` note), so an old CSV cannot flood a register. `analyze` gains
+  `completeness.overall.notAssessed` and `gapSummary`; the board pack's "outcomes short of target"
+  counts assessed outcomes only, beside a new "outcomes not yet assessed" figure. On the dry run,
+  14 rated of 106: 12 gaps and 92 not assessed, where it used to say 104 gaps.
+- **BL-296 — applicability conflicts are worded by direction, and the deck builds.** `nist-csf`
+  states each posture conflict's `direction`; the pack reads "aiInUse declared in use, overlay not
+  applied (ai-overlay)" instead of the inverted regime sentence, and `render_pack.py` no longer
+  raises `KeyError: 'regime'` on a posture conflict.
+- **BL-297 — documented examples must parse.** Two broken `vendor-register` examples fixed
+  (`set-scale --levels low,moderate,high`; `add-arrangement --services`). `tools/check-commands.py`
+  now feeds every literal example in an argparse engine's `SKILL.md` and `references/*.md` to its
+  parser (65 examples). The three docstring engines are not covered.
+
+### Added
+
+- **BL-294 — the short report.** `board-pack/renderers/render_short_report.py` renders a 3-page
+  "Security diagnostic" or "First 90 days" from the same assembled `pack.json`, set by the
+  manifest's `mode`. Seven fixed, capped sections; a capped list says how many it left out; an
+  untranslated section says "Not yet written". A `plan.json` sidecar holds the 30/60/90 plan:
+  an item that cites nothing the pack holds, or has no owner or effort in person-days, is refused,
+  and each phase is checked against the person-days its owners have, with any overrun flagged on
+  the page (sized by capacity, not by a count of items; Darren, 2026-12-14). Optional `certifications` targets show the
+  ISO 27001 crosswalk lens's own counts and disclaimer, never a percentage and never "compliant";
+  frameworks with no lens say "assess directly". Example in `board-pack/examples/brief/`.
+- **BL-300 — ISO 27001 Statement of Applicability draft.** `profile_analysis.py crosswalk soa`
+  writes one CSV row per Annex A control with the catalogue ID, the CAC label, the lens's evidence
+  status, the mapped CSF outcomes and the intake sources. `applicable` and `justification` are
+  always blank and cannot be filled by the command; it refuses other lenses and never overwrites
+  an existing file.
+
+### Changed
+
+- **Python floor raised from 3.9 to 3.15** (Darren's decision, 2026-12-13). CI's floor job, the
+  manifests job, `python-compat.sh` and the README now name 3.15. The macOS system Python (3.9) is
+  no longer tested or promised.
+
+### BL-298 — every engine's default date is UTC
+
+Darren decided on 2026-12-13 that the base time stays UTC, so records agree across time zones,
+and on 2026-12-14 that the engines must be consistent. Four engines (`exceptions-register`,
+`incident-materiality`, `metrics-register`, `policy-register`) and the `policy-register`
+renderer defaulted `--today` to the machine's **local** date while every other engine used UTC;
+they now use UTC too. An explicit `--today` still wins. New check `tools/check-today-utc.py`
+(CAC-TZ-1) calls each engine's own default under a TZ chosen so local and UTC dates differ at the
+moment it runs, and fails any engine that answers with the local date; it failed on 5 of 8 sites
+before the change. `tools/check-sources.py` (a maintainer tool, not shipped to users) still uses
+the local date.
+
+### Also changed on 2026-12-14
+
+- The short-report renderer is `render_short_report.py` (was `render_brief.py`), so it no longer
+  reads like `assemble_pack.py compose-brief`.
+- **ISO 27001 management clauses in the workflow** (Darren, 2026-12-14). New read-only
+  `profile_analysis.py crosswalk clauses`: one row per ISMS clause 4 to 10 (26) with the lens's
+  evidence status, the mapped CSF outcomes and intake sources, and `toolkitRecords`: the count of
+  records each relevant register holds, "not checked" for a register not given, or "no toolkit
+  record: evidence directly". Never "met". The clause-to-register mapping is CAC's own judgment,
+  in `nist-csf/references/iso-27001-clause-records.json`. New guard `nist-csf/evals/iso-clauses.sh`
+  (15 checks, 3 halves). Fernbrook output in `board-pack/examples/brief/iso-clauses.csv`.
+- The 30/60/90 plan is sized by capacity, not by a count of items (Darren, 2026-12-14): each item
+  names an owner and an effort in person-days, `capacity` gives each owner's person-days per phase,
+  and an overrun is flagged on the page with both numbers. The fixed four-per-phase limit is gone.
+- `crosswalk soa` adds a `basis` column carrying the not-an-audit disclaimer on every row, so it
+  travels with any copy of the file; without `--out`, the summary and disclaimer go to stderr.
+
+### Ratchets
+
+New guards `board-pack/evals/unassessed-not-a-gap.sh` (3 halves), `board-pack/evals/short-report.sh`
+(3 halves, 25 checks) and `nist-csf/evals/soa-draft.sh` (3 halves, 18 checks), each enrolled under
+CAC-GP-1 and proved by mutation, and `nist-csf/evals/iso-clauses.sh` (3 halves, 15 checks).
+`EXPECTED_GUARDS` 44 → 48, `EXPECTED_HALVES` 86 → 98,
+`EXPECTED_PROVED` 126 → 144.
+
 ## v0.125.0 — 2026-08-12
 
 **BL-260 Phase 0 — `incident-materiality` had eleven legal sources and not one NIST row. It now

@@ -22,7 +22,7 @@ skill="$(cd "$here/.." && pwd)"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
-EXPECTED_CHECKS=92
+EXPECTED_CHECKS=97
 checks=0
 fails=0
 ok()  { checks=$((checks + 1)); printf '  ok    %s\n' "$1"; }
@@ -110,10 +110,11 @@ eq "the same sections appear in both, only re-ordered" "7" \
    "$("$PY" -c 'import json,sys;print(len(json.load(open(sys.argv[1]))["sections"]))' "$work/ac.json")"
 
 # --- 7-9. headline figures are READ from the producers ------------------------
-# Seventeen: the twelve from the original five producers, plus vendor's three and AI's two.
+# Eighteen: the twelve from the original five producers, plus vendor's three and AI's two,
+# plus posture's "outcomes not yet assessed" (BL-295: an unrated outcome is not a gap).
 # Pinned by number on purpose — a headline appearing or vanishing is a change to what a board
 # reads, and it should have to be typed here first.
-eq "seventeen headline figures, read from seven producers" "17" "$(q 'len(p["headlines"])')"
+eq "eighteen headline figures, read from seven producers" "18" "$(q 'len(p["headlines"])')"
 eq "and each names the section that computed it" "True" \
    "$(q 'all(h["section"] in {s["section"] for s in p["sections"]} for h in p["headlines"])')"
 # The assembler must not invent or format a figure the producer did not compute. Counts stay
@@ -1195,6 +1196,51 @@ if grep -q "profile and the records disagree" "$work/noconf.html"; then
       "the page appears with nothing in the model — the checks above prove nothing"
 else
   ok "a pack model with no conflicts renders no conflict page, so the page tracks the data"
+fi
+
+# 6-10. BL-296. A posture conflict is about an assessment LENS, not a legal regime, and it runs
+# in a direction. The 2026-12-10 dry run (fictional company, `aiInUse: true`, no AI overlay
+# enabled) found the pack stating it backwards — "1 record is tracked against ai-overlay while
+# the profile declares aiInUse does not apply", the incident template with the nouns swapped
+# in — and the deck dying on `KeyError: 'regime'`. The sentence must be TRUE, in the JSON, on
+# the page and in the deck, and the deck must build.
+p296="$work/p296"; mkdir -p "$p296"
+BC296="$PY $skill/../business-context/scripts/business_context.py"
+CSF296="$PY $skill/../nist-csf/scripts/profile_analysis.py"
+{ $BC296 init "$p296/c.biz" --org "Overlay Co (fictional)" --prepared-by fixture &&
+  $BC296 declare "$p296/c.biz" --flag aiInUse --value true --by fixture --basis fixture &&
+  $BC296 export "$p296/c.biz" --out "$p296/ctx.json" &&
+  $CSF296 init --name "Overlay Co (fictional)" --out "$p296/p.csfp" --owner fixture &&
+  $CSF296 quickstart-target "$p296/p.csfp" --level 2 --rationale fixture; } >/dev/null 2>&1
+cat > "$p296/m.json" <<JSON
+{"manifestVersion": 1, "client": "Overlay Co (fictional)", "period": "BL-296",
+ "asOf": "2026-12-10", "audience": "board", "context": "$p296/ctx.json",
+ "sections": [{"section": "posture", "store": "$p296/p.csfp"}]}
+JSON
+"$PY" "$A" assemble "$p296/m.json" --out "$p296/pack.json" >/dev/null 2>&1
+eq "a posture overlay conflict reaches the pack (aiInUse true, no overlay)" "1" \
+   "$("$PY" -c 'import json,sys;print(len(json.load(open(sys.argv[1])).get("contextConflicts") or []))' "$p296/pack.json" 2>/dev/null)"
+note296=$("$PY" -c 'import json,sys
+print(" ".join(n for n in json.load(open(sys.argv[1]))["provenance"]["missing"] if "DISAGREE" in n))' "$p296/pack.json" 2>/dev/null)
+case "$note296" in
+  *"declared in use"*"overlay not applied"*) ok "the provenance note words it by direction: declared in use, overlay not applied" ;;
+  *) bad "the provenance note words it by direction: declared in use, overlay not applied" "note: $note296" ;;
+esac
+case "$note296" in
+  *"tracked against"*|*"does not apply"*|*"clocks were computed"*)
+    bad "...and never borrows the incident template (tracked against / does not apply / clocks)" "note: $note296" ;;
+  *) ok "...and never borrows the incident template (tracked against / does not apply / clocks)" ;;
+esac
+(cd "$skill/renderers" && "$PY" render_pack.py --in "$p296/pack.json" \
+  --html "$p296/p.html" --pptx "$p296/p.pptx") >/dev/null 2>&1
+eq "the deck builds for a conflict that carries no regime" "True" \
+   "$([ -s "$p296/p.pptx" ] && echo True || echo False)"
+if grep -q "declared in use" "$p296/p.html" && ! grep -q "declares does not apply" "$p296/p.html" \
+   && ! grep -q "disclosure clocks below were computed" "$p296/p.html"; then
+  ok "the document page states the posture conflict the right way round"
+else
+  bad "the document page states the posture conflict the right way round" \
+      "html declared-in-use=$(grep -c 'declared in use' "$p296/p.html" 2>/dev/null)"
 fi
 
 # 6-9. Mixed organisations are REFUSED, and the refusal is worth reading.

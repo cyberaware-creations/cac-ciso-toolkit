@@ -1,7 +1,7 @@
 # CAC-GP-1 — the guard-proof standard
 
 **Applies to:** every skill in `cac-ciso-toolkit`
-**Implemented by:** `tools/prove-guards.sh`, run in CI on the 3.9 floor
+**Implemented by:** `tools/prove-guards.sh`, run in CI on the declared Python floor
 **In force since:** v0.41.3 — GP-1.7 added in v0.45.0, GP-1.8 and GP-1.9 in v0.56.0,
 GP-1.10 in v0.64.1, GP-1.11 in v0.67.0, the `create` mutation form in v0.69.0
 **Sibling standards:** [CAC-LE-1](eval-lint-standard.md), the eval-harness lint ·
@@ -398,10 +398,14 @@ prove only that the fixture still works.
 | `no-regime-dates.sh` | `ai-register` | a regulatory date in prose; an uncited obligation | static · dataset |
 | `no-priority-score.sh` | `attention-surface` | a computed priority ordering the escalations | static · behavioural |
 | `outcome-framing.sh` | `board-pack` | a board sentence with no consequence; a decisions entry that decides nothing | consequence-floor · decision-hard-rule |
+| `unassessed-not-a-gap.sh` | `board-pack` | an outcome nobody has rated counted as a gap: exported as rating 0, imported as a risk, or headlined in the pack (BL-295) | export · import · pack |
+| `short-report.sh` | `board-pack` | a short-report plan item citing nothing the pack holds; a capped list that overflows without saying so; a phase planned beyond its owners' capacity without saying so (BL-294) | plan-cites · caps · capacity |
 | `decisions-render.sh` | `ai-register` | a decision rendered as a raw Python dict repr instead of its text | render |
 | `decisions-render.sh` | `exceptions-register` | a decision rendered as a raw Python dict repr instead of its text | render |
 | `decisions-render.sh` | `incident-materiality` | a decision rendered as a raw Python dict repr instead of its text | render |
 | `decisions-render.sh` | `metrics-register` | a decision rendered as a raw Python dict repr instead of its text | render |
+| `iso-clauses.sh` | `nist-csf` | an ISO 27001 management-clause checklist carrying wording beyond the catalogue's ID and label, reporting a register it never read as empty, or overwriting a started checklist | no-normative-text · not-checked-is-not-none · no-overwrite |
+| `soa-draft.sh` | `nist-csf` | an ISO 27001 Statement of Applicability draft carrying wording beyond the catalogue's ID and label, inferring applicability, or overwriting a started SoA (BL-300) | no-normative-text · applicability-blank · no-overwrite |
 | `decisions-render.sh` | `nist-csf` | a decision rendered as a raw Python dict repr instead of its text | render |
 | `decisions-render.sh` | `risk-register` | a decision rendered as a raw Python dict repr instead of its text | render |
 | `dora-conditional.sh` | `incident-materiality` | a DORA window date disagreeing with the clock it is conditional on, and — the harder half — a date emitted when nothing anchors one, including as an empty string in an otherwise well-formed sentence | conditional-present · no-date-without-anchor |

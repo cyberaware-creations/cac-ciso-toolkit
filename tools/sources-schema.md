@@ -1,7 +1,7 @@
 # CAC-RW-1 — the source manifest
 
 **Applies to:** every skill in `cac-ciso-toolkit`
-**Implemented by:** `tools/check-sources.py`, run in CI on the 3.9 floor
+**Implemented by:** `tools/check-sources.py`, run in CI on the declared Python floor
 **In force since:** v0.52.0
 **Sibling standards:** [CAC-GP-1](guard-proof-standard.md) · [CAC-LE-1](eval-lint-standard.md)
 

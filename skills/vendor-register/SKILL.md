@@ -303,8 +303,8 @@ python3 scripts/vendor_register.py init acme.vnd --org "Acme Manufacturing" \
 python3 scripts/vendor_register.py add-vendor acme.vnd --name "Contoso Ltd" \
     --jurisdiction "US-DE" --group-parent "Contoso Global" --by CISO
 python3 scripts/vendor_register.py add-arrangement acme.vnd --vendor V-001 \
-    --name "Payments platform" --supports "Order capture" --by CISO
-python3 scripts/vendor_register.py set-scale acme.vnd --levels low moderate high --by CISO
+    --services "Payments platform" --supports "Order capture" --by CISO
+python3 scripts/vendor_register.py set-scale acme.vnd --levels low,moderate,high
 
 # Criticality: derivation proposes, a named person assigns
 python3 scripts/vendor_register.py classify acme.vnd --arrangement VA-001 \

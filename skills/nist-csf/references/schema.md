@@ -484,7 +484,11 @@ Never written to the store outside a snapshot:
 
 - gap and prioritized gap score
 - coverage percentages, numerators, denominators
-- completeness counts (assessed / targeted / not-applicable)
+- completeness counts (assessed / targeted / not-applicable / `notAssessed`, the in-scope outcomes
+  with no rating — BL-295)
+- `gapSummary` on the analysis: `belowTarget` (rated outcomes below their Target — the only figure a
+  headline may call "short of target") and `unassessedTargeted` (targeted outcomes not yet rated, which
+  `gaps` ranks from 0 for the working view but which are not gaps)
 - attention lists
 - Tier *suggestions*
 - evidence state per Subcategory, the four-way coverage split, and the `attributed`/`unattributed`

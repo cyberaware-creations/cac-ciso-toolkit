@@ -456,23 +456,27 @@ def _conflicts(conflicts: list) -> str:
     rows = ""
     for c in conflicts:
         rows += (f'<tr><td class="mono">{esc(c.get("id") or "—")}</td>'
-                 f'<td class="mono">{esc(c.get("regime") or "—")}</td>'
+                 f'<td class="mono">{esc(c.get("regime") or c.get("battery") or "—")}</td>'
                  f'<td class="mono">{esc(c["flag"])}</td>'
                  f'<td>{esc(c["sentence"])}</td></tr>')
     n = len(conflicts)
+    # BL-296: worded by what each conflict IS, from the assembler's `headline`. A posture
+    # conflict is an assessment lens with no clock; only a regime conflict has one.
+    clauses = sorted({c.get("headline") or c["sentence"] for c in conflicts})
+    clocked = any(c.get("regime") for c in conflicts)
     return (
         f'<div class="page">{_band("Applicability conflict")}'
         f'<h2>The profile and the records disagree</h2>'
         f'<p class="sub">Read this before the rest of the pack.</p>'
         f'<div class="note alarm"><strong>'
-        f'{n} record{"" if n == 1 else "s"} {"is" if n == 1 else "are"} tracked against a '
-        f'regime the applicability profile declares does not apply.</strong>'
-        f'<p>The disclosure clocks below were computed anyway. A profile narrows the default '
-        f'question set; it does not overrule an assessor who opened a clock in front of the '
-        f'evidence. Both readings are therefore still in this document, and one of them is '
-        f'wrong — resolve it in the profile or in the records before relying on this pack.</p>'
+        f'{n} conflict{"" if n == 1 else "s"}: {esc("; ".join(clauses))}.</strong>'
+        f'<p>{"The disclosure clocks below were computed anyway. " if clocked else ""}'
+        f'A profile narrows the default question set; it does not overrule an assessor '
+        f'standing in front of the evidence. Both readings are therefore still in this '
+        f'document, and one of them is wrong — resolve it in the profile or in the records '
+        f'before relying on this pack.</p>'
         f'</div>'
-        f'<table class="esc"><thead><tr><th>Record</th><th>Regime</th><th>Flag</th>'
+        f'<table class="esc"><thead><tr><th>Record</th><th>Regime or overlay</th><th>Flag</th>'
         f'<th>The disagreement</th></tr></thead><tbody>{rows}</tbody></table>'
         f'<p class="note">Reported by the section that owns the clock and read here '
         f'unchanged. This pack raised none of it and resolved none of it: choosing a side '
@@ -730,18 +734,20 @@ def build_pptx(pack: dict, path: str, mode: str = "full") -> None:
         # Not every conflict is about a regulatory regime — a posture conflict is
         # about an assessment lens. Fall back to the battery, which every conflict
         # has, rather than printing an empty list of regimes.
-        regimes = ", ".join(sorted({c.get("regime") or c["battery"]
-                                    for c in conflicts}))
-        paras = [(f"{n} record{'' if n == 1 else 's'} {'is' if n == 1 else 'are'} tracked "
-                  f"against {regimes}, which the applicability profile declares does not "
-                  f"apply. The clocks were computed anyway.", 1250, True, PX.SEV_TEXT.get(
-                      "critical", PX.INK), False),
+        # BL-296: the same per-conflict wording as the document, and no `c['regime']` —
+        # a posture conflict has none, and indexing it killed the deck.
+        clauses = "; ".join(sorted({c.get("headline") or c["sentence"] for c in conflicts}))
+        clocked = any(c.get("regime") for c in conflicts)
+        paras = [(f"{n} conflict{'' if n == 1 else 's'}: {clauses}."
+                  + (" The clocks were computed anyway." if clocked else ""),
+                  1250, True, PX.SEV_TEXT.get("critical", PX.INK), False),
                  ("A profile narrows the default question set; it does not overrule an "
-                  "assessor who opened a clock in front of the evidence. Both readings are "
+                  "assessor standing in front of the evidence. Both readings are "
                   "still in this pack and one of them is wrong.", 1100, False, PX.MUTED,
                   False)]
         for c in conflicts[:4]:
-            paras.append((f"{c.get('id') or '—'}  ·  {c['regime']}  ·  {c['flag']}",
+            paras.append((f"{c.get('id') or '—'}  ·  {c.get('regime') or c.get('battery') or '—'}"
+                          f"  ·  {c['flag']}",
                           1050, False, PX.INK, True))
         if n > 4:
             paras.append((f"and {n - 4} more, listed in full in the document",

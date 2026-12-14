@@ -16,6 +16,14 @@ The parser requires all eight header columns and fails with a clear message if a
 tolerates quoted fields containing commas and doubled-quote (`""`) escapes. Rows that are entirely
 blank are skipped.
 
+### Unassessed rows are skipped and counted, never imported (BL-295)
+
+An outcome nobody has rated is not a gap, so it never becomes a risk. A row is unassessed when its
+`current_tier` is **empty** — how `nist-csf export-gaps --include-unassessed` writes it — or when its
+`note` begins `CSF gap: unassessed`, which is how exporters before BL-295 marked the same row while
+writing 0 in the rating column. Both preview and `--write` skip those rows and print how many were
+skipped. A row genuinely rated 0 (`CSF gap: 0 → …`) still imports and still reads `CSF rating 0`.
+
 ## Field mapping
 
 | CSV field | → Risk field |

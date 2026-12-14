@@ -561,6 +561,28 @@ Two rules make this safe:
 See `references/section-contract.md`. It is not a `contractVersion` bump — the string form
 still means what it always meant.
 
+## The short report: a diagnostic, or the first 90 days
+
+For the first conversation after a diagnostic, or with a new employer, the 21-slide pack is too
+heavy. Add `"mode": "diagnostic"` (or `"new-role"`) to the manifest, optionally a `plan.json`
+sidecar and up to two `certifications`, assemble as usual, then:
+
+```bash
+python3 renderers/render_short_report.py --in pack.json --html short-report.html
+```
+
+It reads the same `pack.json`, so nothing is recomputed. Seven fixed, capped sections, 3 to 5
+printed pages; a capped list says what it left out; an untranslated section says "Not yet
+written". **Every 30/60/90 plan item must cite a record the pack holds, and name an owner and
+an effort in person-days, or the report is refused.** The plan is sized by each owner's declared
+capacity per phase, not by a count of items: over-capacity is flagged on the page, never refused.
+The certification section shows the crosswalk lens's own counts and disclaimer, never a
+percentage or "compliant". See `references/short-report.md`; the fictional worked example is in
+`examples/brief/`.
+
+(Not to be confused with `compose-brief`, which writes the input `ciso-board-translation`
+needs for the through-line.)
+
 ## The PPTX, and its honest limit
 
 `scripts/pptx_writer.py` writes a real OOXML package from `zipfile` alone — no dependency,
@@ -582,6 +604,7 @@ differed only by its zip mtimes could not be diffed between quarters.
 |---|---|
 | `references/section-contract.md` | the canonical `*.board.json` envelope, per-section item keys, `contractVersion` |
 | `references/pack-structure.md` | the order, the through-line rules, the merge rule, the audience variants |
+| `references/short-report.md` | the short report: modes, caps, `plan.json`, the certification path |
 
 Verify with `python3 scripts/assemble_pack.py self-test`, `evals/assembly.sh` and
 `evals/board-safety.sh`.

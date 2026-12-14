@@ -25,8 +25,7 @@ codex plugin marketplace add cyberaware-creations/cac-ciso-toolkit
 Then open **Plugins → Personal** and install it. The CLI and the desktop app read the same catalogue.
 
 Nothing runs until you invoke a skill, and when one does run it runs locally against your own files
-— see [Design principles](#design-principles). The only requirement is a Python 3.9+ interpreter you
-already have; see [Requirements](#requirements).
+— see [Design principles](#design-principles). The only requirement is a Python 3.15+ interpreter; see [Requirements](#requirements).
 
 ## Skills
 
@@ -380,6 +379,10 @@ skills produce, and outputs it as a print-ready document and an editable PowerPo
   analysis rather than recomputed, and every sentence comes from `ciso-board-translation`. A slot
   with no translation renders a **visible placeholder**, never an invented line — a board pack is
   the one artifact where a plausible sentence is worse than an obvious hole.
+- **A short report from the same pack.** `"mode": "diagnostic"` or `"new-role"` renders a capped,
+  3-5 page document (`renderers/render_short_report.py`) for a client diagnostic or a new role's first 90
+  days. Every 30/60/90 plan item must cite a record the pack holds, and certification readiness is
+  shown only as the crosswalk lens's own counts, never a percentage.
 - **A versioned section contract.** Each producer writes a `*.board.json` the assembler validates
   before reading; a section that does not meet the contract is reported, not guessed at.
 - **The audience changes the reading order, never the facts.** The audit-committee pack leads with
@@ -511,15 +514,17 @@ you can check that what ships is what was built.
 
 ## Requirements
 
-**Python 3.9 or newer. Standard library only — no dependencies, no install step.**
+**Python 3.15 or newer. Standard library only — no dependencies, no install step.**
 
-3.9 is the floor because it is what macOS ships at `/usr/bin/python3`, which makes the floor free to
-test on any Mac. Nothing here needs anything newer.
+The floor is the latest stable Python, and CI tests on exactly that version. Until 2026-12-13 the
+floor was 3.9, what macOS ships at `/usr/bin/python3`. The code has not changed and may still run
+there, but nothing older than 3.15 is tested any more, so on a Mac install a current Python
+rather than relying on the system one.
 
 That floor is enforced, not asserted:
 
 ```bash
-./skills/risk-register/evals/python-compat.sh            # compiles every shipped file on 3.9
+./skills/risk-register/evals/python-compat.sh            # compiles every shipped file on the floor
 PY=/usr/bin/python3 ./skills/risk-register/evals/board-safety.sh   # and runs the suite there
 ./skills/risk-register/evals/confirmation-age.sh         # age bands, the three outcomes, the board line
 ./skills/risk-register/evals/responsive.sh               # width + WCAG AA contrast, in a browser
@@ -549,6 +554,7 @@ python3 skills/board-pack/scripts/assemble_pack.py self-test               # con
 ./skills/board-pack/evals/section-contract.sh            # the contract every producer writes to
 ./skills/board-pack/evals/deck-contrast.sh               # WCAG AA in the .pptx, from its own XML
 ./skills/board-pack/evals/deck-fit.sh                    # the deck holds what the pack put in it
+./skills/board-pack/evals/short-report.sh                # caps, cited plan items, no readiness %
 
 ./skills/nist-csf/evals/board-safety.sh                   # each of these six guards its own views
 ./skills/metrics-register/evals/board-safety.sh
